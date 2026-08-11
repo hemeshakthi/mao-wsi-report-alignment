@@ -25,6 +25,10 @@ pyyaml==6.0.2
 tqdm==4.66.5
 matplotlib==3.9.2
 
+# Feature caching (src/representation/feature_cache.py -- one HDF5 file per WSI-report pair,
+# CLAUDE.md Section 11 item 3)
+h5py==3.11.0
+
 # Backend API
 fastapi==0.115.4
 uvicorn==0.32.0
