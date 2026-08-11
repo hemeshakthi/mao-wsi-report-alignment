@@ -1,0 +1,67 @@
+# Architecture configuration -- FROZEN, CLAUDE.md Section 4 ("Architecture -- FROZEN (Phase 7)")
+# Every value here is stated explicitly in CLAUDE.md. Do not change without updating CLAUDE.md
+# first and reporting the conflict -- see the RULE at the top of that file.
+
+vision_encoder:
+  name: Virchow2
+  huggingface_id: paige-ai/Virchow2
+  frozen: true                     # no fine-tuning in v1
+  license: CC-BY-NC-ND-4.0
+  access: gated                    # institutional-email-verified HuggingFace access request required
+  prohibited_use: diagnostic_or_clinical
+  selection_reason: >-
+    best EXTERNAL (out-of-distribution) benchmark performance (0.82 +/- 0.17); this is the
+    property that matters most for a meaningful OT cost matrix on data outside the encoder's
+    own training distribution
+  rejected_alternatives:
+    - name: UNI2-h
+    - name: Prov-GigaPath
+    - name: H-optimus-0
+      reason: >-
+        ranks 2nd in-distribution but drops to 7th externally -- an overfitting signature that
+        would be specifically damaging here
+  input:
+    patch_size_px: 224
+    magnification: "20x"
+    multi_scale: false             # Virchow2 natively supports mixed magnification; deliberately
+                                    # NOT used in v1 to avoid a second simultaneously-varying
+                                    # design axis before the core objective (MAO) is validated
+  embedding:
+    cls_token_dim: 1280
+    mean_pooled_patch_tokens_dim: 1280
+    combination: concat            # CLS token concatenated with mean-pooled patch tokens, per
+                                    # Virchow2's own documented usage convention -- do NOT use only
+                                    # the raw 1280-dim transformer hidden state
+    output_dim: 2560
+
+text_encoder:
+  name: BioClinicalBERT
+  huggingface_id: emilyalsentzer/Bio_ClinicalBERT
+  frozen: true
+  output_dim: 768                  # standard BERT-base
+  selection_reason: >-
+    pathology reports are real clinical documents (templated, diagnostic shorthand) -- closer
+    linguistic register match to BioClinicalBERT's MIMIC-III clinical-notes training than to
+    PubMedBERT's biomedical-literature-abstract training
+  rejected_alternatives:
+    - name: PubMedBERT
+      reason: biomedical-literature-abstract register, weaker match to clinical report text
+    - name: CONCH text tower
+      reason: >-
+        already contrastively pretrained AGAINST pathology images -- using it would mean any
+        correspondence MAO recovers could be partly attributable to that prior alignment, not to
+        MAO's own mechanism
+
+projection_heads:
+  type: linear                     # explicitly NOT MLP
+  output_dim: 512                  # d=512, matches CONCH's own validated choice for this type of
+                                    # cross-modal pathology alignment task -- not an arbitrary number
+  trainable: true
+  note: only trainable parameters in the entire v1 system, since both encoders are frozen
+
+frozen_encoder_ceiling_acknowledgement: >-
+  A December 2025 Nature Communications paper argues that pretraining a slide aggregator on top
+  of a FIXED patch extractor caps achievable alignment quality. v1 freezes encoders anyway to
+  isolate the learning objective (MAO vs. InfoNCE) as the sole tested variable and to avoid a
+  cold-start problem. This is a deliberate v1 limitation, not an oversight, and must be stated in
+  any resulting paper's limitations section (CLAUDE.md Section 4, Section 9).

@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+*.egg
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Environment / secrets
+.env
+*.env.local
+
+# ---------------------------------------------------------------------------
+# Data -- raw slides, downloaded weights, and generated caches must never be
+# committed (CLAUDE.md Section 10 precaution / Section 11 engineering requirements).
+# Directory structure is preserved via .gitkeep; contents are ignored.
+# ---------------------------------------------------------------------------
+data/raw/wsi/*
+!data/raw/wsi/.gitkeep
+data/raw/reports/*
+!data/raw/reports/.gitkeep
+data/processed/metadata/*
+!data/processed/metadata/.gitkeep
+data/cache/embeddings/*
+!data/cache/embeddings/.gitkeep
+data/eval/expert_annotations/*
+!data/eval/expert_annotations/.gitkeep
+
+# HuggingFace model cache -- Virchow2 is gated CC-BY-NC-ND, must never be committed (CLAUDE.md Sec 10)
+.cache/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+
+# Results -- large generated artifacts; keep directory structure only
+results/figures/*
+!results/figures/.gitkeep
+results/tables/*
+!results/tables/.gitkeep
+results/logs/*
+!results/logs/.gitkeep
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/build/

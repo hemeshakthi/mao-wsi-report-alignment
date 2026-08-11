@@ -1,0 +1,50 @@
+# Training strategy configuration -- FROZEN, CLAUDE.md Section 5 ("Training Strategy -- FROZEN (Phase 8)")
+#
+# IMPORTANT: fields marked `null` below (epsilon start/floor, tau_1, tau_2, gamma) are
+# INTENTIONALLY left unset. CLAUDE.md Section 5 states their exact numerical values are NOT
+# frozen and "must be tuned empirically using the coupling-diagnostics monitoring already
+# specified in Section 7 ... not guessed in advance." Do not invent numbers for these fields --
+# populate them only from real tuning runs, using the Section 7 diagnostics (G1-G3: entropy,
+# sparsity, marginal-violation logging).
+
+mao_loss:
+  epsilon_schedule:
+    type: cosine_decay
+    start: null   # stability-favoring starting value (Sec 3.9, 5) -- tune via Sec 7 diagnostics
+    floor: null   # sharpness-favoring floor value (Sec 3.9, 5) -- tune via Sec 7 diagnostics
+  tau_1: null     # marginal-relaxation weight; fixed constant for the run once set (Sec 5) -- not numerically frozen
+  tau_2: null     # marginal-relaxation weight; fixed constant for the run once set (Sec 5) -- not numerically frozen
+  gamma: null     # NCE softmax temperature (Sec 3.5 formula) -- not numerically frozen anywhere in CLAUDE.md
+  ground_cost: cosine_distance   # C_ij = c(z_i, s_j) = 1 - cos(z_i, s_j), CLAUDE.md Sec 3.5
+
+optimizer:
+  type: AdamW
+  weight_decay: 0.01              # 1e-2
+  learning_rate:
+    min: 1.0e-4
+    max: 1.0e-3
+  lr_schedule: cosine_decay
+  regime_note: >-
+    frozen-feature-extractor, train-a-small-head regime -- NOT MGPath's 9e-6 full-backbone
+    fine-tuning LR, which is a different regime from this project's frozen-encoder setup
+
+batch:
+  size_min: 8
+  size_max: 16
+  in_batch_negatives: real         # NOT gradient-accumulated pseudo-batches; MAO's loss needs
+                                    # genuine cross-pair comparisons within a single computational graph
+  gradient_accumulation:
+    enabled: true
+    role: secondary_lever_for_effective_batch_size   # applied ON TOP OF real in-batch negatives, not instead of them
+  memory_bank: none                # no negative queue for v1
+
+mixed_precision:
+  policy: per_module               # MUST be a per-module policy, never one blanket setting (Sec 5, Sec 11.6)
+  vision_encoder_forward: [fp16, bf16]
+  text_encoder_forward: [fp16, bf16]
+  sinkhorn_solver: fp32            # MANDATORY -- numerical instability at small epsilon (Sec 3.7, 3.9)
+
+regularization:
+  dropout: none
+  weight_decay_only: true
+  projection_heads: linear         # explicitly NOT MLP; see configs/architecture.yaml

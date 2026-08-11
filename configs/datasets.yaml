@@ -1,0 +1,91 @@
+# Dataset configuration -- FROZEN, CLAUDE.md Section 6 ("Datasets -- FROZEN (Phase 9)"),
+# cross-referenced with Section 10 ("Verified External Data & Model Sources").
+
+primary_pilot:
+  dataset: TCGA-Reports
+  cancer_types_count_min: 2
+  cancer_types_count_max: 3
+  cancer_type_candidates: [breast, lung, colon]   # "reasonable candidates" per Sec 6, not final-frozen picks
+  pair_count_approx: "a few hundred to ~1000"
+  wsi_source: GDC Data Portal (portal.gdc.cancer.gov)
+
+validation_scaleup:
+  dataset: TCGA-Reports
+  note: "once pilot succeeds"
+  pair_count: 9523
+  cancer_types_count: 32
+
+primary_dataset:
+  name: TCGA-Reports
+  citation: Kefeli et al.
+  size_pairs: 9523
+  cancer_types: 32
+  license: CC-BY
+  access: open                     # no gating, no institutional-email approval needed
+  source_url: "https://data.mendeley.com/datasets/hyg5xkznpx/1"
+  reference_code_url: "https://github.com/jkefeli/tcga-path-reports"   # reference only, not needed for v1
+  independent_validation: >-
+    two separate curation efforts (Kefeli et al. and a separate PathText/WsiCaption effort
+    landing on a similarly-sized clean corpus)
+  selection_note: >-
+    chosen over REG 2025 as the PRIMARY dataset after direct verification reversed an earlier
+    tentative lean toward REG 2025
+
+secondary_cross_corpus_check:
+  name: REG 2025
+  role: secondary_cross_corpus_generalization_check
+  size_pairs: 7385
+  organs: 7
+  population: Pan-Asian institutions   # vs. TCGA's US-based population
+  status: CONTINGENT                    # requires direct confirmation of current publication-use terms before use; not assumed clean by default
+  risks:
+    - "server recently taken offline after malware detection; data being fully cleared and reuploaded -- operational reliability concern"
+    - "successor challenge (REG-squared, 2026) explicitly bars using challenge data for publications until the official meta-paper is public"
+  method: "train/pilot on TCGA-Reports, evaluate held-out check on REG 2025 (or the reverse)"
+  purpose: proxy_for_institutional_geographic_distribution_shift
+  caveat: >-
+    not as strong as a genuine prospective clinical deployment test (requires an institutional
+    partnership that doesn't currently exist), but a real signal, available now
+
+paths:
+  raw_wsi: data/raw/wsi/
+  raw_reports: data/raw/reports/
+  processed_metadata: data/processed/metadata/
+  cache_embeddings: data/cache/embeddings/
+  eval_expert_annotations: data/eval/expert_annotations/
+
+model_weight_sources:
+  virchow2:
+    huggingface_id: paige-ai/Virchow2
+    access: gated                  # institutional email required
+    commit_weights: false          # auto-cached by transformers/timm, do not commit
+  bioclinicalbert:
+    huggingface_id: emilyalsentzer/Bio_ClinicalBERT
+    access: open
+    commit_weights: false          # auto-cached, do not commit
+
+augmentation:
+  image:
+    geometric: [rotation, flip]
+    applied_before: frozen_vision_encoder
+    color_or_stain_jitter: excluded
+    exclusion_reason: >-
+      default, ImageNet-style color-jitter augmentation is documented as actively harmful in H&E
+      histopathology specifically, because stain intensity is diagnostic signal, not incidental
+      appearance
+  text:
+    enabled: false
+    reason: >-
+      paraphrasing or synonym replacement risks altering diagnostic meaning in clinical text, with
+      no offsetting benefit large enough to justify the risk in a v1 pilot
+
+download_precaution: >-
+  Raw .svs files are large (hundreds of MB to a few GB each). NEVER bulk-download the full pilot
+  set. Process one WSI at a time: download, patch, filter, encode, save ONLY the resulting
+  embedding to data/cache/embeddings/, then delete the raw slide. Embeddings are the persistent
+  artifact; raw slides are not. (CLAUDE.md Section 10)
+
+splitting_policy: >-
+  Train/val/test splitting MUST be PATIENT-LEVEL, not slide-level (CLAUDE.md Section 11,
+  requirement 2) -- some patients have multiple specimens; slide-level splitting risks the same
+  patient appearing in both training data and the correspondence-recovery evaluation set.
