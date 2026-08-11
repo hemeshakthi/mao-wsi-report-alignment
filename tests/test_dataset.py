@@ -17,6 +17,7 @@ def _write_toy_cache(cache_dir, patient_id, file_uuid, n_patches=4, n_phrases=2)
         patch_coordinates=rng.integers(0, 1000, size=(n_patches, 2)).astype(np.int32),
         phrase_embeddings=rng.standard_normal((n_phrases, 768)).astype(np.float32),
         phrase_texts=[f"sentence {i}" for i in range(n_phrases)],
+        objective_power=40.0,
     )
     write_slide_cache(cache_dir, slide)
 

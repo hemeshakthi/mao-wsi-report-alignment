@@ -34,9 +34,14 @@ class SlideCache:
     slide_id: str
     report_id: str
     patch_embeddings: np.ndarray  # (N, vision_dim) float32
-    patch_coordinates: np.ndarray  # (N, 2) int32, level-0 (x, y) pixel coords
+    patch_coordinates: np.ndarray  # (N, 2) int32, level-0 (x, y) pixel coords, top-left corner
     phrase_embeddings: np.ndarray  # (M, text_dim) float32
     phrase_texts: List[str]
+    objective_power: float  # slide's base objective power (e.g. 40.0) -- needed to recover each
+    # patch's true level-0 pixel footprint (patch_size_px * objective_power / target_magnification)
+    # for anything that needs a patch's real extent in slide coordinates, e.g. Phase 6's
+    # pointing-game evaluation (src/evaluation/correspondence_recovery.py) locating a patch's
+    # center point, not just its stored top-left corner.
 
     def __post_init__(self):
         if self.patch_embeddings.shape[0] != self.patch_coordinates.shape[0]:
@@ -81,6 +86,7 @@ def write_slide_cache(cache_dir: Path, slide: SlideCache) -> Path:
         f.attrs["report_id"] = slide.report_id
         f.attrs["num_patches"] = int(slide.patch_embeddings.shape[0])
         f.attrs["num_phrases"] = int(slide.phrase_embeddings.shape[0])
+        f.attrs["objective_power"] = float(slide.objective_power)
 
     tmp_path.replace(path)
 
@@ -118,6 +124,7 @@ def read_slide_cache(path: Path) -> SlideCache:
             patch_coordinates=f["patch_coordinates"][:],
             phrase_embeddings=f["phrase_embeddings"][:],
             phrase_texts=phrase_texts,
+            objective_power=float(f.attrs["objective_power"]),
         )
 
 

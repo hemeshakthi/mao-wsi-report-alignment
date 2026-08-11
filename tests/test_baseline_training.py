@@ -47,6 +47,7 @@ def _build_toy_pilot(tmp_path, seed=0):
             patch_coordinates=rng.integers(0, 1000, size=(N_PATCHES, 2)).astype(np.int32),
             phrase_embeddings=phrase_embeddings,
             phrase_texts=[f"sentence {j}" for j in range(N_PHRASES)],
+            objective_power=40.0,
         )
         write_slide_cache(cache_dir, slide)
         rows.append({"patient_id": patient_id, "file_uuid": file_uuid, "split": "train"})

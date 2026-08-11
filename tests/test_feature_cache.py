@@ -22,6 +22,7 @@ def _make_slide_cache(patient_id="TCGA-XX-0001", slide_id="slide-1", n_patches=5
         patch_coordinates=rng.integers(0, 10000, size=(n_patches, 2)).astype(np.int32),
         phrase_embeddings=rng.standard_normal((n_phrases, 768)).astype(np.float32),
         phrase_texts=[f"sentence {i}" for i in range(n_phrases)],
+        objective_power=40.0,
     )
 
 
@@ -35,6 +36,7 @@ class TestSlideCacheValidation:
                 patch_coordinates=rng.integers(0, 100, size=(4, 2)).astype(np.int32),
                 phrase_embeddings=rng.standard_normal((3, 768)).astype(np.float32),
                 phrase_texts=["a", "b", "c"],
+                objective_power=40.0,
             )
 
     def test_mismatched_phrase_rows_raises(self):
@@ -46,6 +48,7 @@ class TestSlideCacheValidation:
                 patch_coordinates=rng.integers(0, 100, size=(5, 2)).astype(np.int32),
                 phrase_embeddings=rng.standard_normal((3, 768)).astype(np.float32),
                 phrase_texts=["a", "b"],
+                objective_power=40.0,
             )
 
 
@@ -63,6 +66,7 @@ class TestWriteReadRoundTrip:
         np.testing.assert_array_equal(loaded.patch_coordinates, slide.patch_coordinates)
         np.testing.assert_allclose(loaded.phrase_embeddings, slide.phrase_embeddings, atol=1e-6)
         assert loaded.phrase_texts == slide.phrase_texts
+        assert loaded.objective_power == slide.objective_power
 
     def test_reading_missing_file_raises_clear_error(self, tmp_path):
         with pytest.raises(FileNotFoundError, match="Run the Phase 3"):

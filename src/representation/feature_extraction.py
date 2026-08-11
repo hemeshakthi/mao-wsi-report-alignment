@@ -204,6 +204,7 @@ def extract_and_cache_slide(
             patch_coordinates=patch_coordinates,
             phrase_embeddings=phrase_embeddings,
             phrase_texts=sentences,
+            objective_power=objective_power,
         )
         return write_slide_cache(cache_dir, slide_cache)
     finally:
