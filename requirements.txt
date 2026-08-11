@@ -12,6 +12,7 @@ numpy==1.26.4
 scipy==1.14.1
 pandas==2.2.3
 scikit-learn==1.5.2
+scikit-image==0.24.0    # Otsu tissue thresholding, RGB->HSV for pen-mark detection (src/data/tissue_detection.py, patch_filtering.py)
 einops==0.8.0
 
 # Whole-slide image I/O (requires the system OpenSlide library to be installed separately,
