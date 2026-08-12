@@ -34,6 +34,16 @@ class AttentionPooledEncoder(nn.Module):
         """(N, d) projected patch embeddings -> (num_visual_queries, d) pooled prompt vectors."""
         return self.vision_pool(projected_patches)
 
+    def visual_attention_weights(self, projected_patches: Tensor) -> Tensor:
+        """(N, d) -> (N,) per-patch attention weight. Only defined for single-query pooling
+        (Baseline A); Baseline B's K>1 prompts have no single per-patch weight to expose this way."""
+        if self.num_visual_queries != 1:
+            raise ValueError(
+                f"visual_attention_weights is only defined for num_visual_queries=1 (Baseline A), "
+                f"got {self.num_visual_queries}"
+            )
+        return self.vision_pool.attention_weights(projected_patches).squeeze(0)
+
     def encode_text(self, projected_phrases: Tensor) -> Tensor:
         """(M, d) projected phrase embeddings -> (d,) single pooled vector."""
         pooled = self.text_pool(projected_phrases)  # (num_text_queries, d)

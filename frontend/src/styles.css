@@ -1,0 +1,461 @@
+/* Design tokens -- validated categorical/sequential/status palette (dataviz skill reference
+   instance). Light values on :root; dark values re-declared under prefers-color-scheme, since
+   this app has no user theme toggle -- it follows the OS setting. */
+:root {
+  color-scheme: light;
+  --page-plane: #f9f9f7;
+  --surface-1: #fcfcfb;
+  --surface-2: #f2f2ef;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #898781;
+  --gridline: #e1e0d9;
+  --axis: #c3c2b7;
+  --border: rgba(11, 11, 11, 0.1);
+
+  --series-1: #2a78d6; /* MAO */
+  --series-2: #eb6834; /* Baseline A */
+  --series-3: #1baf7a; /* Baseline B */
+  --series-4: #eda100; /* Baseline C (always unavailable, shown de-emphasized regardless) */
+
+  --seq-100: #cde2fb;
+  --seq-250: #86b6ef;
+  --seq-400: #3987e5;
+  --seq-500: #256abf;
+  --seq-650: #104281;
+
+  --status-good: #0ca30c;
+  --status-warning: #fab219;
+  --status-serious: #ec835a;
+  --status-critical: #d03b3b;
+
+  --success-text: #006300;
+
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page-plane: #0d0d0d;
+    --surface-1: #1a1a19;
+    --surface-2: #232322;
+    --text-primary: #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted: #898781;
+    --gridline: #2c2c2a;
+    --axis: #383835;
+    --border: rgba(255, 255, 255, 0.1);
+
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --series-4: #c98500;
+
+    --status-good: #0ca30c;
+    --status-warning: #fab219;
+    --status-serious: #ec835a;
+    --status-critical: #d03b3b;
+
+    --success-text: #0ca30c;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page-plane);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.app-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px 64px;
+}
+
+.app-header {
+  padding: 28px 0 16px;
+}
+
+.app-header h1 {
+  font-size: 22px;
+  margin: 0 0 4px;
+}
+
+.app-header .subtitle {
+  color: var(--text-secondary);
+  font-size: 14px;
+  max-width: 760px;
+}
+
+nav.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--gridline);
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+nav.tabs a {
+  padding: 10px 14px;
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  border-bottom: 2px solid transparent;
+}
+
+nav.tabs a.active {
+  color: var(--text-primary);
+  border-bottom-color: var(--series-1);
+  font-weight: 600;
+}
+
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 22px;
+  margin-bottom: 20px;
+}
+
+.card h2 {
+  font-size: 16px;
+  margin: 0 0 4px;
+}
+
+.card h3 {
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+
+.card .card-note {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin: 0 0 16px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 860px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- status / availability states ---- */
+
+.status-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.status-dot.good {
+  background: var(--status-good);
+}
+.status-dot.warning {
+  background: var(--status-warning);
+}
+.status-dot.critical {
+  background: var(--status-critical);
+}
+
+.unavailable-panel {
+  border: 1px dashed var(--axis);
+  border-radius: 8px;
+  padding: 14px 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  background: var(--surface-2);
+}
+
+.unavailable-panel strong {
+  color: var(--text-primary);
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+
+.error-panel {
+  border: 1px solid var(--status-critical);
+  border-radius: 8px;
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--status-critical) 8%, var(--surface-1));
+  font-size: 13px;
+}
+
+.error-panel strong {
+  display: block;
+  color: var(--status-critical);
+  margin-bottom: 4px;
+}
+
+.error-panel .detail {
+  color: var(--text-secondary);
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  word-break: break-word;
+}
+
+.caveat-banner {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--status-warning) 14%, var(--surface-1));
+  border: 1px solid color-mix(in srgb, var(--status-warning) 45%, transparent);
+  font-size: 13px;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+}
+
+.caveat-banner .icon {
+  color: var(--status-warning);
+  font-weight: 700;
+  flex: none;
+}
+
+.loading-panel {
+  color: var(--text-muted);
+  font-size: 13px;
+  padding: 12px 0;
+}
+
+/* ---- legend ---- */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 4px 0 16px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.legend-item.unavailable .legend-swatch {
+  background: transparent;
+  border: 1px dashed var(--axis);
+}
+
+/* ---- bar chart ---- */
+
+.bar-chart-group {
+  margin-bottom: 18px;
+}
+
+.bar-chart-group .group-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 120px 1fr 56px;
+  align-items: center;
+  gap: 10px;
+  height: 28px;
+  position: relative;
+}
+
+.bar-row .bar-name {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar-track {
+  position: relative;
+  height: 20px;
+  background: var(--surface-2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 4px 0 0 4px;
+  transition: width 0.2s ease;
+}
+
+.bar-fill.rounded-end {
+  border-radius: 4px;
+}
+
+.bar-track.unavailable {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--surface-2),
+    var(--surface-2) 4px,
+    var(--surface-1) 4px,
+    var(--surface-1) 8px
+  );
+  border: 1px dashed var(--axis);
+}
+
+.bar-row .bar-value {
+  font-size: 12px;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.bar-row .bar-value.muted {
+  color: var(--text-muted);
+}
+
+/* ---- stat tiles ---- */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+}
+
+.stat-tile {
+  background: var(--surface-2);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.stat-tile .stat-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-bottom: 6px;
+}
+
+.stat-tile .stat-value {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+/* ---- tooltip ---- */
+
+.viz-tooltip {
+  position: fixed;
+  pointer-events: none;
+  background: var(--text-primary);
+  color: var(--page-plane);
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  z-index: 50;
+  max-width: 240px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+.viz-tooltip .tt-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.viz-tooltip .tt-label {
+  opacity: 0.75;
+}
+
+/* ---- forms ---- */
+
+select,
+input[type="text"] {
+  font-family: var(--font);
+  font-size: 13px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--axis);
+  background: var(--surface-1);
+  color: var(--text-primary);
+}
+
+label.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.controls-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  align-items: flex-end;
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+table.data-table th,
+table.data-table td {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--gridline);
+  font-variant-numeric: tabular-nums;
+}
+
+table.data-table th {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+details.raw-json summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 8px;
+}
+
+details.raw-json pre {
+  font-size: 11px;
+  background: var(--surface-2);
+  padding: 10px;
+  border-radius: 6px;
+  overflow-x: auto;
+}

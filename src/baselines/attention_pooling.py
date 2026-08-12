@@ -30,11 +30,17 @@ class AttentionPooling(nn.Module):
         self.w = nn.Linear(hidden_dim, num_queries, bias=False)
         self.num_queries = num_queries
 
-    def forward(self, x: Tensor) -> Tensor:
-        """x: (N, input_dim) -> (num_queries, input_dim)."""
+    def attention_weights(self, x: Tensor) -> Tensor:
+        """x: (N, input_dim) -> (num_queries, N) softmax attention weights, exposed separately
+        from forward's pooled output for interpretability use (CLAUDE.md Section 8: Phase 9's
+        dashboard renders these as Baseline A's pooled-attention heatmap)."""
         if x.ndim != 2:
             raise ValueError(f"expected x of shape (N, input_dim), got {tuple(x.shape)}")
         gated = torch.tanh(self.V(x)) * torch.sigmoid(self.U(x))  # (N, hidden_dim)
         scores = self.w(gated).transpose(0, 1)  # (num_queries, N)
-        weights = torch.softmax(scores, dim=-1)  # softmax over instances, per query
+        return torch.softmax(scores, dim=-1)  # softmax over instances, per query
+
+    def forward(self, x: Tensor) -> Tensor:
+        """x: (N, input_dim) -> (num_queries, input_dim)."""
+        weights = self.attention_weights(x)  # (num_queries, N)
         return weights @ x  # (num_queries, input_dim)

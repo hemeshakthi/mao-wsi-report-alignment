@@ -13,6 +13,8 @@ import torch
 from fastapi.testclient import TestClient
 
 from backend.main import app
+from src.baselines.baseline_a import build_baseline_a_model
+from src.baselines.checkpointing import save_baseline_checkpoint
 from src.learning.checkpointing import save_checkpoint
 from src.learning.projection_heads import build_projection_heads
 from src.representation.feature_cache import SlideCache, write_slide_cache
@@ -80,11 +82,27 @@ def _write_real_cache(cache_dir, patient_id="TCGA-XX-0001", file_uuid="uuid-1"):
     write_slide_cache(cache_dir, slide)
 
 
+def _write_real_baseline_a_run(logs_dir, run_name="baseline_a_run_20260101T000000", n_steps=5):
+    run_dir = logs_dir / run_name
+    run_dir.mkdir(parents=True)
+    vision_head, text_head, encoder = build_baseline_a_model(TOY_ARCHITECTURE_CONFIG)
+    optimizer = torch.optim.AdamW(
+        list(vision_head.parameters()) + list(text_head.parameters()) + list(encoder.parameters()), lr=1e-4
+    )
+    save_baseline_checkpoint(run_dir, n_steps, encoder, vision_head, text_head, optimizer)
+    return run_dir
+
+
 class TestHealth:
     def test_health(self):
         response = client.get("/health")
         assert response.status_code == 200
         assert response.json() == {"status": "ok"}
+
+    def test_cors_allows_the_frontend_dev_origin(self):
+        # backend/main.py's CORSMiddleware must allow Phase 9's Vite dev server to call this API
+        response = client.get("/health", headers={"Origin": "http://localhost:5173"})
+        assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
 
 
 class TestResultsRetrieval:
@@ -247,4 +265,82 @@ class TestInferenceCoupling:
         )
         assert response.status_code == 200
         assert response.json()["run_id"] == "mao_run_20260101T000000"
+        assert response.json()["run_id"] != newer_run.name
+
+
+class TestAvailablePairs:
+    def test_empty_cache_returns_empty_list(self, cache_dir):
+        response = client.get("/inference/available-pairs")
+        assert response.status_code == 200
+        assert response.json() == {"pairs": []}
+
+    def test_real_cached_pair_is_listed(self, cache_dir):
+        _write_real_cache(cache_dir)
+        response = client.get("/inference/available-pairs")
+        body = response.json()
+        assert len(body["pairs"]) == 1
+        assert body["pairs"][0]["patient_id"] == "TCGA-XX-0001"
+        assert body["pairs"][0]["slide_id"] == "uuid-1"
+        assert body["pairs"][0]["num_patches"] == 6
+        assert body["pairs"][0]["num_phrases"] == 3
+
+
+class TestPhrases:
+    def test_missing_cache_returns_404(self, cache_dir):
+        response = client.get("/inference/phrases", params={"patient_id": "TCGA-XX-0001", "file_uuid": "uuid-1"})
+        assert response.status_code == 404
+
+    def test_real_cached_phrases_are_returned(self, cache_dir):
+        _write_real_cache(cache_dir)
+        response = client.get("/inference/phrases", params={"patient_id": "TCGA-XX-0001", "file_uuid": "uuid-1"})
+        assert response.status_code == 200
+        assert response.json()["phrase_texts"] == ["Invasive carcinoma.", "Clear margins.", "No LVI."]
+
+
+class TestBaselineAttentionInference:
+    def test_missing_run_returns_404(self, logs_dir, cache_dir):
+        response = client.post(
+            "/inference/baseline-attention",
+            json={"patient_id": "TCGA-XX-0001", "file_uuid": "uuid-1"},
+        )
+        assert response.status_code == 404
+
+    def test_real_inference_returns_real_computed_data(self, logs_dir, cache_dir):
+        _write_real_baseline_a_run(logs_dir)
+        _write_real_cache(cache_dir)
+
+        response = client.post(
+            "/inference/baseline-attention",
+            json={"patient_id": "TCGA-XX-0001", "file_uuid": "uuid-1"},
+        )
+        assert response.status_code == 200
+        body = response.json()
+        assert len(body["attention_weights"]) == 6  # one entry per cached patch
+        assert len(body["patch_coordinates"]) == 6
+        assert all(w >= 0 for w in body["attention_weights"])
+        assert abs(sum(body["attention_weights"]) - 1.0) < 1e-4
+
+    def test_mao_run_is_not_mistaken_for_a_baseline_a_run(self, logs_dir, cache_dir):
+        _write_real_mao_run(logs_dir)  # only a MAO run exists, no baseline_a_run
+        _write_real_cache(cache_dir)
+        response = client.post(
+            "/inference/baseline-attention",
+            json={"patient_id": "TCGA-XX-0001", "file_uuid": "uuid-1"},
+        )
+        assert response.status_code == 404
+
+    def test_explicit_run_id_used_when_given(self, logs_dir, cache_dir):
+        _write_real_baseline_a_run(logs_dir, run_name="baseline_a_run_20260101T000000")
+        newer_run = _write_real_baseline_a_run(logs_dir, run_name="baseline_a_run_20260601T000000")
+        _write_real_cache(cache_dir)
+
+        response = client.post(
+            "/inference/baseline-attention",
+            json={
+                "patient_id": "TCGA-XX-0001", "file_uuid": "uuid-1",
+                "run_id": "baseline_a_run_20260101T000000",
+            },
+        )
+        assert response.status_code == 200
+        assert response.json()["run_id"] == "baseline_a_run_20260101T000000"
         assert response.json()["run_id"] != newer_run.name

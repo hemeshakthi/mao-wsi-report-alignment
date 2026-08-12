@@ -55,6 +55,27 @@ Virchow2 weights are gated (CC-BY-NC-ND 4.0, non-commercial research only, diagn
 explicitly prohibited) -- request HuggingFace access with an institutional email before running
 anything that loads `paige-ai/Virchow2`. See CLAUDE.md Section 10.
 
+## Running the dashboard (backend + frontend)
+
+The backend (`backend/`) serves real results/logs artifacts and live model inference over HTTP;
+the frontend (`frontend/`) is a React dashboard that reads exclusively from that backend -- no
+hardcoded or mocked data in either.
+
+```bash
+# backend, from the repo root
+pip install -r requirements.txt
+uvicorn backend.main:app --port 8000
+
+# frontend, in a separate terminal
+cd frontend
+npm install
+npm run dev   # http://localhost:5173, proxies /results and /inference to :8000
+```
+
+Every view degrades honestly when its upstream artifact doesn't exist yet (no training run, no
+cached embeddings, etc.) -- it shows an explicit "not available" panel with the real backend
+message, never a placeholder number.
+
 ## Status
 
 Repository scaffolding only. Architecture (Section 4), training strategy (Section 5), and dataset

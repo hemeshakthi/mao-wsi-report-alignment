@@ -1,3 +1,4 @@
+import pytest
 import torch
 
 from src.baselines.pooled_encoder import AttentionPooledEncoder
@@ -39,6 +40,20 @@ class TestAttentionPooledEncoderBaselineBConfig:
     def test_num_visual_queries_attribute_matches_construction(self):
         encoder = AttentionPooledEncoder(embedding_dim=16, num_visual_queries=8)
         assert encoder.num_visual_queries == 8
+
+
+class TestVisualAttentionWeights:
+    def test_shape_and_normalization_k1(self):
+        encoder = AttentionPooledEncoder(embedding_dim=16, num_visual_queries=1)
+        weights = encoder.visual_attention_weights(torch.randn(12, 16))
+        assert weights.shape == (12,)
+        assert torch.all(weights >= 0)
+        assert torch.allclose(weights.sum(), torch.tensor(1.0), atol=1e-5)
+
+    def test_raises_for_multi_query_encoder(self):
+        encoder = AttentionPooledEncoder(embedding_dim=16, num_visual_queries=8)
+        with pytest.raises(ValueError, match="num_visual_queries=1"):
+            encoder.visual_attention_weights(torch.randn(12, 16))
 
 
 class TestGradientFlow:

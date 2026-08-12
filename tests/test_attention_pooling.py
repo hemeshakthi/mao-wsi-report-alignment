@@ -63,3 +63,29 @@ class TestAttentionPooling:
         out = pool(x)
         assert torch.allclose(out[0], x[0], atol=1e-5)
         assert torch.allclose(out[1], x[0], atol=1e-5)
+
+
+class TestAttentionWeights:
+    def test_shape(self):
+        pool = AttentionPooling(input_dim=8, num_queries=3)
+        weights = pool.attention_weights(torch.randn(10, 8))
+        assert weights.shape == (3, 10)
+
+    def test_rows_are_valid_probability_distributions(self):
+        pool = AttentionPooling(input_dim=8, num_queries=3)
+        weights = pool.attention_weights(torch.randn(10, 8))
+        assert torch.all(weights >= 0)
+        assert torch.allclose(weights.sum(dim=-1), torch.ones(3), atol=1e-5)
+
+    def test_matches_forward_pass_pooling(self):
+        # attention_weights must be the exact same weights forward() uses internally, not a
+        # separately-computed approximation
+        pool = AttentionPooling(input_dim=6, num_queries=2)
+        x = torch.randn(9, 6)
+        weights = pool.attention_weights(x)
+        assert torch.allclose(weights @ x, pool(x), atol=1e-6)
+
+    def test_non_2d_input_raises(self):
+        pool = AttentionPooling(input_dim=8, num_queries=1)
+        with pytest.raises(ValueError, match="shape"):
+            pool.attention_weights(torch.randn(2, 5, 8))

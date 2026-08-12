@@ -1,0 +1,21 @@
+{
+  "name": "mao-pathology-dashboard",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Phase 9 dashboard -- reads exclusively from the real Phase 8 backend (backend/). No hardcoded or mocked data anywhere in this app.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  }
+}
