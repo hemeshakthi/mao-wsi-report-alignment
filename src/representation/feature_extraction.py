@@ -18,6 +18,8 @@ on the first real Kaggle run, fix the parsing here, not by loosening the check.
 """
 
 from __future__ import annotations
+import queue
+import threading
 
 from pathlib import Path
 from typing import Optional
@@ -136,6 +138,73 @@ def build_pilot_manifest(
     return pd.DataFrame(split_result.train + split_result.val + split_result.test)
 
 
+def _process_downloaded_slide(
+    svs_path: Path,
+    file_uuid: str,
+    patient_id: str,
+    report_text: str,
+    vision_encoder: Virchow2Encoder,
+    text_encoder: BioClinicalBERTEncoder,
+    cache_dir: Path,
+    architecture_config: Optional[dict] = None,
+    patch_filter_config: Optional[PatchFilterConfig] = None,
+    device: str = "cpu",
+    encode_batch_size: int = 32,
+    min_tissue_fraction: float = 0.5,
+) -> Path:
+    if architecture_config is None:
+        architecture_config = load_config("architecture")
+    vision_cfg = architecture_config["vision_encoder"]
+    patch_size_px = int(vision_cfg["input"]["patch_size_px"])
+    magnification = float(str(vision_cfg["input"]["magnification"]).rstrip("xX"))
+
+    with WSISlide(svs_path) as slide:
+        objective_power = slide.objective_power
+        raw_patches = list(
+            extract_patches_from_slide(
+                slide, objective_power=objective_power, target_magnification=magnification,
+                patch_size_px=patch_size_px, min_tissue_fraction=min_tissue_fraction,
+            )
+        )
+
+    if not raw_patches:
+        raise RuntimeError(f"tissue detection found no candidate patches for file UUID {file_uuid}")
+
+    filter_config = patch_filter_config or PatchFilterConfig()
+    kept_patches = [p for p in raw_patches if filter_patch(np.asarray(p.image), filter_config).keep]
+    if not kept_patches:
+        raise RuntimeError(
+            f"all {len(raw_patches)} candidate patches were rejected by patch filtering "
+            f"(blur/pen-mark/fold, CLAUDE.md Section 11 item 1) for file UUID {file_uuid}"
+        )
+
+    transform = vision_encoder.get_transform()
+    patch_embedding_batches = []
+    for start in range(0, len(kept_patches), encode_batch_size):
+        batch = kept_patches[start : start + encode_batch_size]
+        pixel_values = torch.stack([transform(p.image) for p in batch]).to(device)
+        patch_embedding_batches.append(vision_encoder(pixel_values).cpu().numpy())
+    patch_embeddings = np.concatenate(patch_embedding_batches, axis=0)
+    patch_coordinates = np.array([[p.x, p.y] for p in kept_patches], dtype=np.int32)
+
+    sentences = split_sentences(clean_report_text(report_text))
+    if not sentences:
+        raise RuntimeError(f"report for patient {patient_id} (file UUID {file_uuid}) produced no sentences")
+    phrase_embeddings = text_encoder.encode_texts(sentences, device=device).cpu().numpy()
+
+    slide_cache = SlideCache(
+        patient_id=patient_id,
+        slide_id=file_uuid,
+        report_id=patient_id,
+        patch_embeddings=patch_embeddings,
+        patch_coordinates=patch_coordinates,
+        phrase_embeddings=phrase_embeddings,
+        phrase_texts=sentences,
+        objective_power=objective_power,
+    )
+    return write_slide_cache(cache_dir, slide_cache)
+
+
 def extract_and_cache_slide(
     file_uuid: str,
     patient_id: str,
@@ -154,59 +223,12 @@ def extract_and_cache_slide(
     encode -> cache -> delete raw slide. Exactly one .svs file exists on disk at any time within
     this function (deleted in a `finally` block so a mid-pipeline failure never leaves it behind).
     """
-    if architecture_config is None:
-        architecture_config = load_config("architecture")
-    vision_cfg = architecture_config["vision_encoder"]
-    patch_size_px = int(vision_cfg["input"]["patch_size_px"])
-    magnification = float(str(vision_cfg["input"]["magnification"]).rstrip("xX"))
-
     svs_path = download_wsi(file_uuid, raw_wsi_dir)
     try:
-        with WSISlide(svs_path) as slide:
-            objective_power = slide.objective_power
-            raw_patches = list(
-                extract_patches_from_slide(
-                    slide, objective_power=objective_power, target_magnification=magnification,
-                    patch_size_px=patch_size_px, min_tissue_fraction=min_tissue_fraction,
-                )
-            )
-
-        if not raw_patches:
-            raise RuntimeError(f"tissue detection found no candidate patches for file UUID {file_uuid}")
-
-        filter_config = patch_filter_config or PatchFilterConfig()
-        kept_patches = [p for p in raw_patches if filter_patch(np.asarray(p.image), filter_config).keep]
-        if not kept_patches:
-            raise RuntimeError(
-                f"all {len(raw_patches)} candidate patches were rejected by patch filtering "
-                f"(blur/pen-mark/fold, CLAUDE.md Section 11 item 1) for file UUID {file_uuid}"
-            )
-
-        transform = vision_encoder.get_transform()
-        patch_embedding_batches = []
-        for start in range(0, len(kept_patches), encode_batch_size):
-            batch = kept_patches[start : start + encode_batch_size]
-            pixel_values = torch.stack([transform(p.image) for p in batch]).to(device)
-            patch_embedding_batches.append(vision_encoder(pixel_values).cpu().numpy())
-        patch_embeddings = np.concatenate(patch_embedding_batches, axis=0)
-        patch_coordinates = np.array([[p.x, p.y] for p in kept_patches], dtype=np.int32)
-
-        sentences = split_sentences(clean_report_text(report_text))
-        if not sentences:
-            raise RuntimeError(f"report for patient {patient_id} (file UUID {file_uuid}) produced no sentences")
-        phrase_embeddings = text_encoder.encode_texts(sentences, device=device).cpu().numpy()
-
-        slide_cache = SlideCache(
-            patient_id=patient_id,
-            slide_id=file_uuid,
-            report_id=patient_id,
-            patch_embeddings=patch_embeddings,
-            patch_coordinates=patch_coordinates,
-            phrase_embeddings=phrase_embeddings,
-            phrase_texts=sentences,
-            objective_power=objective_power,
+        return _process_downloaded_slide(
+            svs_path, file_uuid, patient_id, report_text, vision_encoder, text_encoder,
+            cache_dir, architecture_config, patch_filter_config, device, encode_batch_size, min_tissue_fraction
         )
-        return write_slide_cache(cache_dir, slide_cache)
     finally:
         delete_wsi(svs_path)
 
@@ -223,25 +245,61 @@ def run_pilot_extraction(
     across interrupted runs). One row's failure does not abort the rest of the pilot -- each
     outcome is recorded in the returned DataFrame instead of raised, so a single corrupt slide or
     transient download error doesn't lose progress on the remaining hundreds of slides.
+    
+    Implements a producer-consumer overlap: WSI N+1 is downloaded in a background thread while WSI N
+    is encoded on the main thread (GPU bound), strictly limiting max on-disk raw SV files to two.
     """
     results = []
-    for _, row in manifest.iterrows():
+    q = queue.Queue(maxsize=1)
+    
+    def download_worker():
+        for _, row in manifest.iterrows():
+            file_uuid = row["file_uuid"]
+            if is_slide_cached(cache_dir, file_uuid):
+                q.put((row, None, None))
+                continue
+            
+            try:
+                svs_path = download_wsi(file_uuid, raw_wsi_dir)
+                q.put((row, svs_path, None))
+            except Exception as e:
+                q.put((row, None, e))
+        q.put(None)
+        
+    t = threading.Thread(target=download_worker, daemon=True)
+    t.start()
+
+    while True:
+        item = q.get()
+        if item is None:
+            break
+            
+        row, svs_path, download_err = item
         file_uuid = row["file_uuid"]
-        if is_slide_cached(cache_dir, file_uuid):
+        
+        if download_err is not None:
+            results.append({"file_uuid": file_uuid, "patient_id": row["patient_id"], "status": "failed", "error": f"Download failed: {download_err}"})
+            continue
+            
+        if svs_path is None:
             results.append({"file_uuid": file_uuid, "patient_id": row["patient_id"], "status": "already_cached"})
             continue
+            
         try:
-            path = extract_and_cache_slide(
+            path = _process_downloaded_slide(
+                svs_path=svs_path,
                 file_uuid=file_uuid,
                 patient_id=row["patient_id"],
                 report_text=row["report_text"],
                 vision_encoder=vision_encoder,
                 text_encoder=text_encoder,
                 cache_dir=cache_dir,
-                raw_wsi_dir=raw_wsi_dir,
                 **extract_kwargs,
             )
             results.append({"file_uuid": file_uuid, "patient_id": row["patient_id"], "status": "cached", "path": str(path)})
-        except Exception as exc:  # noqa: BLE001 -- deliberately broad: one bad slide must not abort the pilot run
+        except Exception as exc:
             results.append({"file_uuid": file_uuid, "patient_id": row["patient_id"], "status": "failed", "error": str(exc)})
+        finally:
+            delete_wsi(svs_path)
+
     return pd.DataFrame(results)
