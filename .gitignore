@@ -69,3 +69,9 @@ results/logs/*
 frontend/node_modules/
 frontend/dist/
 frontend/build/
+mao-dashboard/frontend/node_modules/
+mao-dashboard/frontend/dist/
+mao-dashboard/frontend/build/
+mao-dashboard/backend/data/embeddings/
+mao-dashboard/backend/data/checkpoints/
+*.h5

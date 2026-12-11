@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+pandas
+numpy
+h5py
+umap-learn
+scikit-learn
+torch
+scipy
