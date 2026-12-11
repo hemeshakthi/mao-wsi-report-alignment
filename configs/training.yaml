@@ -1,7 +1,7 @@
-# Training strategy configuration -- FROZEN, CLAUDE.md Section 5 ("Training Strategy -- FROZEN (Phase 8)")
+# Training strategy configuration , System Specification Section 5 ("Training Strategy ")
 #
 # IMPORTANT: fields marked `null` below (epsilon start/floor, tau_1, tau_2, gamma) are
-# INTENTIONALLY left unset. CLAUDE.md Section 5 states their exact numerical values are NOT
+# INTENTIONALLY left unset. System Specification Section 5 states their exact numerical values are NOT
 # frozen and "must be tuned empirically using the coupling-diagnostics monitoring already
 # specified in Section 7 ... not guessed in advance." Do not invent numbers for these fields --
 # populate them only from real tuning runs, using the Section 7 diagnostics (G1-G3: entropy,
@@ -14,8 +14,8 @@ mao_loss:
     floor: null   # sharpness-favoring floor value (Sec 3.9, 5) -- tune via Sec 7 diagnostics
   tau_1: null     # marginal-relaxation weight; fixed constant for the run once set (Sec 5) -- not numerically frozen
   tau_2: null     # marginal-relaxation weight; fixed constant for the run once set (Sec 5) -- not numerically frozen
-  gamma: null     # NCE softmax temperature (Sec 3.5 formula) -- not numerically frozen anywhere in CLAUDE.md
-  ground_cost: cosine_distance   # C_ij = c(z_i, s_j) = 1 - cos(z_i, s_j), CLAUDE.md Sec 3.5
+  gamma: null     # NCE softmax temperature (Sec 3.5 formula) -- not numerically frozen in System Specification
+  ground_cost: cosine_distance   # C_ij = c(z_i, s_j) = 1 - cos(z_i, s_j), System Specification Sec 3.5
 
 optimizer:
   type: AdamW
@@ -48,3 +48,8 @@ regularization:
   dropout: none
   weight_decay_only: true
   projection_heads: linear         # explicitly NOT MLP; see configs/architecture.yaml
+
+schedule:
+  total_epochs: 50
+  total_steps: 50
+  eval_interval: 5

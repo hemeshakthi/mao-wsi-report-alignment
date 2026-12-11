@@ -25,7 +25,7 @@ class TestEnvelopeGradientSurrogate:
 
     def test_gradient_equals_pi_star_weighted_dC_dtheta(self):
         # C = f(theta); surrogate = sum(pi * C); d(surrogate)/d(theta) should equal
-        # sum_ij pi_ij * dC_ij/d(theta) -- exactly CLAUDE.md Section 3.7's formula, checked here
+        # sum_ij pi_ij * dC_ij/d(theta) -- exactly System Specification Section 3.7's formula, checked here
         # against the trivial case where C IS theta (dC/dtheta is the identity), so the expected
         # gradient is just pi_star itself.
         pi = torch.rand(4, 3)

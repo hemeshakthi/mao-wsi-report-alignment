@@ -1,5 +1,5 @@
 """Log-domain generalized Sinkhorn solver for entropic UNBALANCED optimal transport
-(CLAUDE.md Section 3.5, 3.7; Section 11 item 4).
+(System Specification Section 3.5, 3.7; Section 11 item 4).
 
 Solves, for a fixed cost matrix C and fixed measures mu, nu:
 
@@ -10,27 +10,27 @@ Solves, for a fixed cost matrix C and fixed measures mu, nu:
         + tau_2 * KL(pi^T 1 || nu)
     ]
 
-DERIVATION (so the update rule below is checkable against CLAUDE.md's formula, not just
+DERIVATION (so the update rule below is checkable against System Specification 's formula, not just
 asserted): setting d/dpi_ij of the Lagrangian to zero gives, at the optimum,
 
     pi_ij = exp(-C_ij/epsilon) * (mu_i / a_i)^{tau_1/epsilon} * (nu_j / b_j)^{tau_2/epsilon}
 
 where a_i = sum_j pi_ij, b_j = sum_i pi_ij are pi's marginals and KL(p||q) is the generalized
 (extended) KL / I-divergence sum[p log(p/q) - p + q], which is well-defined for unequal total
-mass -- exactly what CLAUDE.md's Axiom A5 (mass flexibility) requires. Writing this as a scaling
+mass -- exactly what System Specification 's Axiom A5 (mass flexibility) requires. Writing this as a scaling
 form pi = diag(u) K diag(v) with K_ij = exp(-C_ij/epsilon) and substituting a_i = u_i (Kv)_i gives
 the fixed point:
 
     u_i = (mu_i / (Kv)_i)^{tau_1/(tau_1+epsilon)},   v_j = (nu_j / (K^T u)_j)^{tau_2/(tau_2+epsilon)}
 
 As tau_1, tau_2 -> infinity these exponents -> 1, which is exactly the *balanced* Sinkhorn/IPFP
-update (hard marginal matching) -- the same balanced/large-tau limit CLAUDE.md Section 3.6
+update (hard marginal matching) -- the same balanced/large-tau limit System Specification Section 3.6
 identifies as where MAO's N=M=1 case recovers InfoNCE. That the general-N,M update degenerates to
 standard Sinkhorn in the same limit that the N=M=1 special case degenerates to InfoNCE is a
 consistency check on this derivation, not a coincidence.
 
 This module works entirely in log-potentials f = epsilon*log(u), g = epsilon*log(v)
-(pi_ij = exp((f_i + g_j - C_ij)/epsilon)) via torch.logsumexp, per CLAUDE.md's explicit
+(pi_ij = exp((f_i + g_j - C_ij)/epsilon)) via torch.logsumexp, per System Specification 's explicit
 requirement that naive probability-space Sinkhorn is numerically unstable at small epsilon.
 """
 
@@ -64,22 +64,22 @@ def sinkhorn_log_domain(
     """Solve the entropic unbalanced OT problem above via log-domain generalized Sinkhorn.
 
     C must NOT require grad (callers computing the differentiable MAO discrepancy should detach
-    C before calling this, per CLAUDE.md Section 3.7: do not unroll/backprop through the
+    C before calling this, per System Specification Section 3.7: do not unroll/backprop through the
     iterations themselves). This is enforced rather than silently detaching, since silently
-    detaching here would hide a caller bug that -- per CLAUDE.md Section 11 item 5 -- could
+    detaching here would hide a caller bug that -- per System Specification Section 11 item 5 -- could
     silently corrupt every downstream result.
     """
     if C.requires_grad:
         raise ValueError(
-            "C must not require grad inside the Sinkhorn solver -- CLAUDE.md Section 3.7 "
+            "C must not require grad inside the Sinkhorn solver -- System Specification Section 3.7 "
             "requires the envelope theorem (differentiate only through C_ij(theta), weighted by "
             "the *detached* converged pi*), not backprop through the solver's iterations. "
             "Detach C before calling sinkhorn_log_domain."
         )
     if epsilon <= 0:
-        raise ValueError(f"epsilon must be > 0 (CLAUDE.md Section 3.5), got {epsilon}")
+        raise ValueError(f"epsilon must be > 0 (System Specification Section 3.5), got {epsilon}")
     if tau1 <= 0 or tau2 <= 0:
-        raise ValueError(f"tau1, tau2 must be > 0 (CLAUDE.md Section 3.5), got {tau1}, {tau2}")
+        raise ValueError(f"tau1, tau2 must be > 0 (System Specification Section 3.5), got {tau1}, {tau2}")
     if C.ndim != 2:
         raise ValueError(f"C must be 2D (N, M), got shape {C.shape}")
 
@@ -131,23 +131,23 @@ def sinkhorn_log_domain(
 def generalized_kl(p: Tensor, q: Tensor) -> Tensor:
     """Extended/generalized KL (I-divergence): sum[p*log(p/q) - p + q], well-defined for any
     nonnegative p, q regardless of total mass -- required since pi's marginals need not sum to
-    the same mass as mu/nu under CLAUDE.md's unbalanced formulation (Axiom A5)."""
+    the same mass as mu/nu under System Specification 's unbalanced formulation (Axiom A5)."""
     return torch.sum(p * torch.log(p / q) - p + q)
 
 
 def coupling_entropy(pi: Tensor) -> Tensor:
-    """Shannon entropy of the coupling, -sum(pi*log(pi)) (CLAUDE.md Section 7, G2)."""
+    """Shannon entropy of the coupling, -sum(pi*log(pi)) (System Specification Section 7, G2)."""
     return -torch.sum(pi * torch.log(pi))
 
 
 def coupling_sparsity(pi: Tensor, threshold: float = 1e-6) -> Tensor:
     """Fraction of entries at or below `threshold` -- a cheap proxy for the sparse-coupling
-    structure predicted at small epsilon (CLAUDE.md Section 3.9), for G2 monitoring."""
+    structure predicted at small epsilon (System Specification Section 3.9), for G2 monitoring."""
     return (pi <= threshold).float().mean()
 
 
 def marginal_violation(pi: Tensor, mu: Tensor, nu: Tensor) -> tuple[Tensor, Tensor]:
-    """(KL(pi.sum(1) || mu), KL(pi.sum(0) || nu)) -- CLAUDE.md Section 7, G3."""
+    """(KL(pi.sum(1) || mu), KL(pi.sum(0) || nu)) -- System Specification Section 7, G3."""
     a = pi.sum(dim=1)
     b = pi.sum(dim=0)
     return generalized_kl(a, mu), generalized_kl(b, nu)

@@ -70,7 +70,7 @@ class TestDiagnoseEpsilonTauCandidates:
         assert expected <= set(df.columns)
 
     def test_smaller_epsilon_gives_sparser_coupling(self):
-        # CLAUDE.md Section 3.9: small epsilon -> sharper/sparser coupling. This is the exact
+        # System Specification Section 3.9: small epsilon -> sharper/sparser coupling. This is the exact
         # trend the diagnostic tool exists to let a human observe when picking epsilon_floor.
         pairs = self._toy_pairs()
         df = diagnose_epsilon_tau_candidates(

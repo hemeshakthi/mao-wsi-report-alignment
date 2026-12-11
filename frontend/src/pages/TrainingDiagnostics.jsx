@@ -5,7 +5,7 @@ import { Loading, UnavailablePanel, ErrorPanel } from "../components/StatusState
 import { LineChart } from "../components/LineChart";
 import { RawJson } from "../components/StatGrid";
 
-// CLAUDE.md Section 7 Stage G's real, known metrics.jsonl field names (src/learning/training_engine.py).
+// System Specification Section 7 Stage G's real, known metrics.jsonl field names (src/learning/training_engine.py).
 // Grouped only where units genuinely match (marginal violation to mu vs. nu) -- otherwise kept as
 // separate small-multiple charts per the "never a dual-axis chart" rule.
 const CHART_SPECS = [
@@ -55,8 +55,7 @@ export default function TrainingDiagnostics() {
       <div className="card">
         <h2>Training diagnostics</h2>
         <p className="card-note">
-          Real coupling-entropy/sparsity/marginal-violation curves logged every step during training (CLAUDE.md
-          Section 7, Stage G2/G3), read live from results/logs/. Defaults to the most recent MAO run.
+          Real coupling-entropy/sparsity/marginal-violation curves logged every step during training (System Specification Section 7, Stage G2/G3), read live from results/logs/. Defaults to the most recent MAO run.
         </p>
         <div className="controls-row" style={{ marginBottom: 0 }}>
           <label className="field">

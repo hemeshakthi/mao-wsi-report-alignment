@@ -1,4 +1,4 @@
-"""POST /inference/coupling -- runs REAL, live MAO inference (CLAUDE.md Section 3.7's forward
+"""POST /inference/coupling -- runs REAL, live MAO inference (System Specification Section 3.7's forward
 pass) against a real trained checkpoint and real cached embeddings. Never returns a precomputed
 or cached image/result: every call recomputes pi* from scratch. Unlike GET /results/*, this is a
 single atomic compute operation, so it uses ordinary HTTP error codes (404/400) rather than an

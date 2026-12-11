@@ -75,7 +75,7 @@ export function BarChart({ groups, maxValue = 1, formatValue = (v) => `${(v * 10
   );
 }
 
-// Diverging bar for a bootstrap CI on a DIFFERENCE (CLAUDE.md Section 8: report the CI on the
+// Diverging bar for a bootstrap CI on a DIFFERENCE (System Specification Section 8: report the CI on the
 // difference, not just each system's own score). Renders a zero baseline in the middle, the point
 // estimate as a filled bar, and the CI as a thin whisker -- so a CI that crosses zero (not
 // significant) is immediately visible as a whisker straddling the baseline.

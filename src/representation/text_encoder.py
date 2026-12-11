@@ -1,13 +1,13 @@
-"""BioClinicalBERT wrapper (CLAUDE.md Section 4, Section 10). FROZEN, open access, 768-dim.
+"""BioClinicalBERT wrapper (System Specification Section 4, Section 10). , open access, 768-dim.
 
 Pooling method (attention-mask-weighted mean over the last hidden state) is a documented,
-reasonable default, NOT a CLAUDE.md-frozen decision -- Section 4 specifies only "768-dim
+reasonable default, NOT a System Specification -frozen decision -- Section 4 specifies only "768-dim
 (standard BERT-base)" and is silent on pooling. Mean-pooling is used here rather than the
 [CLS]-token pooler output because the pooler is trained for BERT's next-sentence-prediction
 objective, not general sentence similarity, and mean-pooling over an untuned BERT-family model is
 the standard, better-evidenced choice for producing usable sentence embeddings without any
-fine-tuning (which CLAUDE.md forbids here: this encoder is frozen). This is flagged explicitly
-(also in the Phase 3 report) since it is a real design choice CLAUDE.md doesn't pin down, not an
+fine-tuning (which System Specification forbids here: this encoder is frozen). This is flagged explicitly
+(also in the Phase 3 report) since it is a real design choice System Specification doesn't pin down, not an
 arbitrary implementation detail to bury silently.
 
 encode_texts() (tokenize + forward) is the production entrypoint; forward() takes already
@@ -79,7 +79,7 @@ class BioClinicalBERTEncoder(nn.Module):
         except Exception as exc:
             raise RuntimeError(
                 f"failed to load {huggingface_id} from HuggingFace. This model is OPEN access "
-                "(CLAUDE.md Section 10) -- this is likely a network issue, not an auth issue. "
+                "(System Specification Section 10) -- this is likely a network issue, not an auth issue. "
                 f"Original error: {exc}"
             ) from exc
 

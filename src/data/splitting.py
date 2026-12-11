@@ -1,9 +1,9 @@
-"""Patient-level train/val/test splitting (CLAUDE.md Section 11, item 2).
+"""Patient-level train/val/test splitting (System Specification Section 11, item 2).
 
 MUST be patient-level, not slide-level: some patients have multiple specimens, and slide-level
 splitting risks the same patient appearing in more than one split -- most importantly, in both
 training data and the correspondence-recovery evaluation set in data/eval/expert_annotations/,
-which would silently invalidate H1/H2 (CLAUDE.md Section 11 item 2, Section 8).
+which would silently invalidate H1/H2 (System Specification Section 11 item 2, Section 8).
 """
 
 from __future__ import annotations
@@ -70,7 +70,7 @@ def assert_no_patient_leakage(
 ) -> None:
     """Raise ValueError if any patient_id appears in more than one of the given groups.
 
-    Always include the expert-annotation correspondence-recovery eval set (CLAUDE.md Section 8)
+    Always include the expert-annotation correspondence-recovery eval set (System Specification Section 8)
     as one of the groups here, not just train/val/test against each other -- that's the leakage
     case Section 11 item 2 explicitly warns about.
     """
@@ -85,6 +85,6 @@ def assert_no_patient_leakage(
             if pid in owner and owner[pid] != name:
                 raise ValueError(
                     f"patient {pid!r} appears in both {owner[pid]!r} and {name!r} -- "
-                    "patient-level split integrity violated (CLAUDE.md Section 11, item 2)"
+                    "patient-level split integrity violated (System Specification Section 11, item 2)"
                 )
             owner[pid] = name

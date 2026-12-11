@@ -48,8 +48,7 @@ export default function CouplingExplorer() {
           real trained checkpoint. The right heatmap is Baseline A's pooled-attention weight over the same patches,
           also computed live (POST /inference/baseline-attention). Baseline A's attention pools patches into ONE
           vector regardless of which phrase is selected, so it does not change when you pick a different sentence --
-          that phrase-blindness is exactly the limitation MAO's patch-phrase coupling is built to fix (CLAUDE.md
-          Sections 3.2, 8).
+          that phrase-blindness is exactly the limitation MAO's patch-phrase coupling is built to fix (System Specification Sections 3.2, 8).
         </p>
 
         {pairs.loading && <Loading label="Loading cached WSI-report pairs..." />}

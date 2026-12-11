@@ -1,4 +1,4 @@
-"""Correspondence-recovery evaluation: pointing-game accuracy (CLAUDE.md Section 8) against real
+"""Correspondence-recovery evaluation: pointing-game accuracy (System Specification Section 8) against real
 expert annotations in data/eval/expert_annotations/. THIS REQUIRES REAL PATHOLOGIST TIME AND
 CANNOT BE SUBSTITUTED WITH ANYTHING SCRAPED FROM PUBLIC DATA (Section 8, verbatim) -- if that
 directory is empty, load_expert_annotations() raises loudly rather than skipping this evaluation
@@ -6,7 +6,7 @@ or substituting synthetic annotations. See PLACEHOLDERS.md.
 
 Standard "pointing game" protocol (Zhang et al.): take the single highest-response location and
 check whether it falls inside the ground-truth region. Here, "highest-response location" is the
-CENTER of the patch with the highest transport mass pi*_ij for phrase j (CLAUDE.md Section 8's
+CENTER of the patch with the highest transport mass pi*_ij for phrase j (System Specification Section 8's
 own phrasing: "does the model's highest-transport-mass patch for a phrase fall within a
 pathologist-marked region"). Computing that center (not just the cached top-left corner) needed
 extending Phase 3's cache with each slide's objective_power -- see feature_cache.py's SlideCache
@@ -60,7 +60,7 @@ def load_expert_annotations(annotations_dir: Path) -> List[CaseAnnotation]:
     json_files = sorted(annotations_dir.glob("*.json")) if annotations_dir.exists() else []
     if not json_files:
         raise FileNotFoundError(
-            f"{annotations_dir} is empty (or does not exist). CLAUDE.md Section 8 is explicit: "
+            f"{annotations_dir} is empty (or does not exist). System Specification Section 8 is explicit: "
             "correspondence-recovery evaluation requires REAL pathologist-annotated cases and "
             "CANNOT be substituted with anything scraped from public data. H1 and H2 cannot be "
             "evaluated with real data until this exists -- see PLACEHOLDERS.md. This is not "

@@ -30,7 +30,7 @@ export default function AblationViewer() {
       <div className="card">
         <h2>Ablations</h2>
         <p className="card-note" style={{ marginBottom: 0 }}>
-          CLAUDE.md Section 8's exactly-three frozen ablations -- not a hyperparameter sweep. Each tests one specific
+          System Specification Section 8's exactly-three frozen ablations -- not a hyperparameter sweep. Each tests one specific
           design decision in isolation.
         </p>
       </div>

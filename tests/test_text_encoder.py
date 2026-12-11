@@ -68,8 +68,7 @@ class TestBioClinicalBERTEncoderForward:
             encoder.encode_texts(["hello"])
 
 
-# NOTE: a real end-to-end test against downloaded BioClinicalBERT weights (open access, CLAUDE.md
-# Section 10 sanctions auto-caching it) was attempted here and deliberately removed. The download
+# NOTE: a real end-to-end test against downloaded BioClinicalBERT weights (open access, System Specification # Section 10 sanctions auto-caching it) was attempted here and deliberately removed. The download
 # itself succeeded, but loading the resulting checkpoint via transformers.AutoModel intermittently
 # either raised an opaque "can't load the model" error or, in a standalone repro outside pytest,
 # SEGFAULTED the interpreter -- a native crash, which a Python try/except cannot reliably catch.

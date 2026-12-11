@@ -87,7 +87,7 @@ class TestAssertNoPatientLeakage:
             assert_no_patient_leakage(train, leaking, patient_id_fn=_patient_id)
 
     def test_catches_leakage_specifically_into_the_eval_annotation_set(self):
-        # the concrete scenario CLAUDE.md Section 11 item 2 warns about: a patient present in
+        # the concrete scenario System Specification Section 11 item 2 warns about: a patient present in
         # both training data and the expert-annotation correspondence-recovery eval set.
         train_records = _make_records(4, 2)
         eval_records = [Record(patient_id=train_records[0].patient_id, slide_id="eval-slide")]

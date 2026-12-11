@@ -1,6 +1,6 @@
-"""Baseline B -- reimplemented MGPath (CLAUDE.md Section 2, Section 8).
+"""Baseline B -- reimplemented MGPath (System Specification Section 2, Section 8).
 
-CLAUDE.md Section 2's novelty audit of MGPath identifies four specific structural facts this
+System Specification Section 2's novelty audit of MGPath identifies four specific structural facts this
 reimplementation must replicate to be a fair test of the novelty claim, not a strawman:
   (a) OT is applied only DOWNSTREAM, on a small handful of PRE-POOLED prompt vectors, never on
       raw patches -- see mgpath_downstream_ot_score() below. Not used during training at all.
@@ -16,9 +16,9 @@ reimplementation must replicate to be a fair test of the novelty claim, not a st
       regardless, since Section 2's critique is about WHERE MGPath applies OT, not which specific
       solver it happens to use -- there's no reason to build a worse solver for this baseline.
 
-DESIGN CHOICE NOT SPECIFIED BY CLAUDE.md: MGPath's "small handful" of visual prompts is only
+DESIGN CHOICE NOT SPECIFIED BY System Specification : MGPath's "small handful" of visual prompts is only
 described qualitatively (Section 2). DEFAULT_NUM_PROMPTS=8 is a reasonable stand-in, not an
-empirically tuned or CLAUDE.md-frozen number (unlike epsilon/tau/gamma, Section 2 does not demand
+empirically tuned or System Specification -frozen number (unlike epsilon/tau/gamma, Section 2 does not demand
 empirical tuning here) -- overridable via the num_prompts argument below.
 """
 
@@ -36,7 +36,7 @@ from src.core.discrepancy import entropic_unbalanced_ot
 from src.learning.projection_heads import LinearProjectionHead, build_projection_heads
 from src.utils.config import load_config
 
-DEFAULT_NUM_PROMPTS = 8  # CLAUDE.md Section 2: "a small handful" -- not further specified there
+DEFAULT_NUM_PROMPTS = 8  # System Specification Section 2: "a small handful" -- not further specified there
 
 
 def build_baseline_b_model(
@@ -79,7 +79,7 @@ def mgpath_downstream_ot_score(
     max_iter: int = 1000,
     tol: float = 1e-9,
 ) -> Tensor:
-    """The downstream-only OT step (CLAUDE.md Section 2, point (a)): an entropic unbalanced OT
+    """The downstream-only OT step (System Specification Section 2, point (a)): an entropic unbalanced OT
     discrepancy between K pooled visual PROMPTS (encoder.encode_visual_prompts(...), NOT the
     single training-time vector) and M real phrase embeddings. Reuses this project's own
     validated Sinkhorn solver (src/core/discrepancy.py) -- never called during training, only by

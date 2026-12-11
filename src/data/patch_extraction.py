@@ -1,5 +1,5 @@
 """Patch extraction: exactly patch_size_px x patch_size_px at a single target magnification
-(CLAUDE.md Section 4: 224x224 @ 20x, single scale; Section 7 Stage A).
+(System Specification Section 4: 224x224 @ 20x, single scale; Section 7 Stage A).
 
 extract_patches_from_slide takes any SlideLike (wsi_reader.SlideLike) -- a real WSISlide in
 production, or a small synthetic fake in tests -- so the full extraction algorithm (level

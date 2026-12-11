@@ -1,9 +1,9 @@
-"""WSI ingestion (CLAUDE.md Section 7, Stage A).
+"""WSI ingestion (System Specification Section 7, Stage A).
 
 OpenSlide is the real backend for reading .svs files, but importing it is deferred to
 WSISlide.__init__ so this module (and everything that composes with SlideLike) can be
 unit-tested without the openslide-python package or the system OpenSlide library installed --
-neither is available in this Phase 1 CPU-only dev environment, and CLAUDE.md forbids downloading
+neither is available in this Phase 1 CPU-only dev environment, and System Specification forbids downloading
 real data in this phase anyway. All level-selection math is pure and takes plain values, so it is
 exercised directly by tests; WSISlide is a thin, largely untested-here wrapper around the real
 library for production use.
@@ -43,13 +43,13 @@ def get_objective_power(properties: Mapping[str, str]) -> float:
 
     Raises rather than assuming a default: scanners populate this property for a reason, and
     silently guessing a base magnification would silently corrupt every downstream 20x patch
-    (CLAUDE.md Section 4 requires *exactly* 20x).
+    (System Specification Section 4 requires *exactly* 20x).
     """
     raw = properties.get(OBJECTIVE_POWER_PROPERTY)
     if raw is None:
         raise ValueError(
             f"slide properties are missing {OBJECTIVE_POWER_PROPERTY!r}; cannot determine "
-            "objective power, and CLAUDE.md Section 4 requires exact 20x extraction, so this "
+            "objective power, and System Specification Section 4 requires exact 20x extraction, so this "
             "must not be guessed"
         )
     try:
@@ -80,7 +80,7 @@ def select_extraction_level(
     OpenSlide levels are rarely spaced to exactly match an arbitrary target magnification, so
     this always reads from the finest level whose native resolution is >= target (i.e. whose
     downsample is <= target_downsample), then patch_extraction.py resizes the result down to
-    exactly patch_size_px x patch_size_px -- guaranteeing CLAUDE.md Section 4's "EXACTLY 224x224
+    exactly patch_size_px x patch_size_px -- guaranteeing System Specification Section 4's "EXACTLY 224x224
     pixels at 20x magnification" regardless of a scanner's particular pyramid structure.
     """
     if objective_power <= 0:
@@ -91,7 +91,7 @@ def select_extraction_level(
         raise ValueError(
             f"target_magnification ({target_magnification}x) exceeds the slide's base objective "
             f"power ({objective_power}x); this slide cannot supply that resolution without "
-            "upsampling, which CLAUDE.md Section 4 does not sanction"
+            "upsampling, which System Specification Section 4 does not sanction"
         )
     if not level_downsamples:
         raise ValueError("level_downsamples must be non-empty")

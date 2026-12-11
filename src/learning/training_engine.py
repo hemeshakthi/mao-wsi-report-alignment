@@ -1,26 +1,22 @@
-"""The MAO training loop (CLAUDE.md Section 5, Section 7 Stages E/F/G).
+"""The MAO training loop (System Specification Section 5, Section 7 Stages E/F/G).
 
 Batch construction: each optimizer micro-step draws B real (WSI, report) pairs (CachedPairDataset)
 and computes MAO's genuine B x B discrepancy matrix (src/core/mao_loss.py) -- REAL in-batch
 negatives, never a memory bank or pseudo-batch. Gradient accumulation, when enabled, sums the
-gradients of `gradient_accumulation_steps` such micro-steps before an optimizer.step() -- CLAUDE.md
-Section 5: "applied ON TOP OF real in-batch negatives, not instead of them." It does not enlarge
+gradients of `gradient_accumulation_steps` such micro-steps before an optimizer.step() -- System Specification Section 5: "applied ON TOP OF real in-batch negatives, not instead of them." It does not enlarge
 any single softmax ratio; it only changes how often the optimizer updates.
 
 Forward/backward: the envelope-theorem gradient machinery (src/core/discrepancy.py,
 envelope_gradient.py) already guarantees standard autograd on the returned D value differentiates
-correctly through the projection heads without unrolling the Sinkhorn iterations (CLAUDE.md
-Section 3.7) -- this module does not reimplement any of that, it only calls it.
+correctly through the projection heads without unrolling the Sinkhorn iterations (System Specification Section 3.7) -- this module does not reimplement any of that, it only calls it.
 
 Stage G1/G2/G3 (Section 7): G2 (coupling entropy/sparsity) and G3 (marginal violation) are
 computed from each TRUE pair's pi* (the diagonal of the discrepancy matrix, not all B^2 entries --
 cheaper, and the meaningful case) and logged every `log_interval` steps. G1 (the N=M=1 balanced-
-limit consistency probe) is not explicitly listed in this phase's module bullet list, but CLAUDE.md
-Section 7 frames all three as one coherent "built into the pipeline" requirement, and Section 11
+limit consistency probe) is not explicitly listed in this phase's module bullet list, but System Specification Section 7 frames all three as one coherent "built into the pipeline" requirement, and Section 11
 item 5 is explicit that a broken Sinkhorn solver silently corrupts every downstream result without
 raising -- so it's included here as a periodic circuit breaker: every `g1_check_interval` steps, a
-forced-degenerate (N=M=1) probe is run at LARGE tau (never the run's real, finite tau -- CLAUDE.md
-Section 3.6/Section 7 G1) and training is HALTED if it drifts from the InfoNCE limit beyond
+forced-degenerate (N=M=1) probe is run at LARGE tau (never the run's real, finite tau -- System Specification Section 3.6/Section 7 G1) and training is HALTED if it drifts from the InfoNCE limit beyond
 tolerance, since that would mean the solver itself regressed mid-run, not that anything about this
 run's data or hyperparameters is unusual.
 """
@@ -119,9 +115,9 @@ def _run_g1_probe(
     tolerance: float,
     large_tau: float = _DEFAULT_G1_LARGE_TAU,
 ) -> float:
-    """CLAUDE.md Section 7 G1: pool one real batch's first pair down to N=M=1 and confirm the
+    """System Specification Section 7 G1: pool one real batch's first pair down to N=M=1 and confirm the
     discrepancy still matches the balanced (large-tau) InfoNCE limit C - epsilon. Deliberately
-    uses `large_tau`, NEVER the run's real (finite, unbalanced) tau -- CLAUDE.md Section 3.6 is
+    uses `large_tau`, NEVER the run's real (finite, unbalanced) tau -- System Specification Section 3.6 is
     explicit the reduction only holds in that limit. Raises (halting training) if it doesn't,
     since that indicates the solver itself regressed, not anything about this run's data.
     """
@@ -139,9 +135,9 @@ def _run_g1_probe(
         raise RuntimeError(
             f"Stage G1 consistency probe FAILED: N=M=1 discrepancy at large tau ({large_tau:.0e}) "
             f"deviates from the InfoNCE limit (C - epsilon) by {gap:.6f} (tolerance {tolerance}). "
-            "Per CLAUDE.md Section 11 item 5, this means the Sinkhorn solver itself may be broken "
+            "Per System Specification Section 11 item 5, this means the Sinkhorn solver itself may be broken "
             "-- STOP and fix the implementation. Do not raise this tolerance and do not alter "
-            "CLAUDE.md's math to make this pass."
+            "System Specification 's math to make this pass."
         )
     return gap
 

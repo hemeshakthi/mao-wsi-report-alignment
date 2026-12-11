@@ -1,4 +1,4 @@
-"""Live MAO inference from a real trained checkpoint (CLAUDE.md Section 3.7's forward pass,
+"""Live MAO inference from a real trained checkpoint (System Specification Section 3.7's forward pass,
 outside of training). Shared by src/visualization/heatmap.py-style callers and Phase 8's backend
 -- both need the same "load checkpoint, load cache, project, run entropic_unbalanced_ot" sequence,
 so it lives once here rather than being copied a third time.

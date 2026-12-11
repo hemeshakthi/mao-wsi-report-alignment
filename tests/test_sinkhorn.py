@@ -68,7 +68,7 @@ class TestSinkhornLogDomainBasics:
         assert torch.allclose(result.pi.sum(dim=0), nu, atol=1e-3)
 
     def test_small_tau_allows_looser_marginals(self):
-        # With small tau (mass flexibility dominant, CLAUDE.md Axiom A5), marginals should be
+        # With small tau (mass flexibility dominant, System Specification Axiom A5), marginals should be
         # allowed to deviate more from mu, nu than in the large-tau case above.
         C, mu, nu = _random_problem(5, 3, 4, seed=3)
         result = sinkhorn_log_domain(C, mu, nu, epsilon=0.1, tau1=0.01, tau2=0.01, max_iter=5000, tol=1e-12)
@@ -110,7 +110,7 @@ class TestDiagnostics:
 @pytest.mark.skipif(not HAS_POT, reason="POT not installed")
 class TestAgainstPOTReferenceImplementation:
     """Independent cross-check: POT's ot.sinkhorn_unbalanced (reg_type='entropy') solves exactly
-    the same objective CLAUDE.md Section 3.5 defines (reg=epsilon, reg_m1=tau1, reg_m2=tau2),
+    the same objective System Specification Section 3.5 defines (reg=epsilon, reg_m1=tau1, reg_m2=tau2),
     confirmed against its own docstring. Agreement here means this project's from-scratch
     log-domain solver isn't just internally self-consistent -- it matches an independently
     implemented, widely-used reference for the identical mathematical problem.

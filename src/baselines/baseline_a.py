@@ -1,4 +1,4 @@
-"""Baseline A -- Attention-pooled InfoNCE (CLAUDE.md Section 8).
+"""Baseline A -- Attention-pooled InfoNCE (System Specification Section 8).
 
 Identical frozen Virchow2 + BioClinicalBERT + linear projection heads + identical Phase 4
 training setup as MAO, differing ONLY in using MIL-attention pooling (not mean pooling) into one

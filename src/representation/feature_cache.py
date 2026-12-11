@@ -1,10 +1,10 @@
-"""Feature caching (CLAUDE.md Section 11 item 3, Section 7 Stage B): both encoders are frozen, so
+"""Feature caching (System Specification Section 11 item 3, Section 7 Stage B): both encoders are frozen, so
 embeddings never change during training and must be computed ONCE, cached, and reused.
 
 One HDF5 file per (WSI, report) pair -- NOT one file per patch (an explicit Phase 3 requirement) --
 under data/cache/embeddings/{patient_id}/{slide_id}.h5, since MAO's own unit of computation
-(CLAUDE.md Section 3.1) is exactly one such pair (mu_W, nu_T). An index (index.json) tracks which
-slides have been cached, supporting resumable extraction runs: CLAUDE.md Section 10's "process one
+(System Specification Section 3.1) is exactly one such pair (mu_W, nu_T). An index (index.json) tracks which
+slides have been cached, supporting resumable extraction runs: System Specification Section 10's "process one
 WSI at a time" workflow can be interrupted and restarted without recomputing already-cached slides.
 
 The index is state THIS module owns and creates -- starting empty on a fresh cache_dir is normal

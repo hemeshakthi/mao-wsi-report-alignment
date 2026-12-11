@@ -1,4 +1,4 @@
-"""Patch filtering: reject blurry patches, pen/ink marks, and tissue folds (CLAUDE.md Section 11,
+"""Patch filtering: reject blurry patches, pen/ink marks, and tissue folds (System Specification Section 11,
 item 1 -- "never named in early architecture discussions but standard and necessary").
 
 Thresholds below are standard starting points from the WSI quality-control literature (blur via
@@ -6,7 +6,7 @@ Laplacian variance; pen marks via HSV color gating; folds via a dark-pixel-fract
 folded tissue self-occludes and reads darker than flat tissue at the same stain intensity), not
 values empirically validated on this project's own data. They are exposed via PatchFilterConfig
 so they can be retuned once real patches are available, per this project's general discipline of
-marking what's assumed vs. what's measured (see CLAUDE.md Section 5's epsilon-schedule note for
+marking what's assumed vs. what's measured (see System Specification Section 5's epsilon-schedule note for
 the same pattern).
 """
 

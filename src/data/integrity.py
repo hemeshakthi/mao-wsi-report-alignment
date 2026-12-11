@@ -1,4 +1,4 @@
-"""Data validation / integrity checks: checksum verification (CLAUDE.md Section 11 requirements;
+"""Data validation / integrity checks: checksum verification (System Specification Section 11 requirements;
 concrete motivation is Section 6's account of REG 2025's server being taken offline after a
 malware detection and its data needing to be "fully cleared and reuploaded" -- downloaded files
 must be verified against a known-good checksum before use, not trusted on arrival, and that

@@ -42,7 +42,7 @@ export default function DashboardHome() {
         <h2>The research gap, and MAO's answer</h2>
         <p className="card-note" style={{ marginBottom: 0 }}>
           Pathology vision-language models learn only from whole-slide-to-whole-report supervision, because their
-          InfoNCE objective needs point-level positive pairs that this data doesn't provide (CLAUDE.md Section 1).
+          InfoNCE objective needs point-level positive pairs that this data doesn't provide (System Specification Section 1).
           The Measure Alignment Objective (MAO) replaces point-level InfoNCE with an entropic <em>unbalanced</em>{" "}
           optimal-transport discrepancy between the patch measure and the phrase measure of a slide-report pair,
           recovering a real patch-phrase correspondence as a byproduct (Section 3). The charts below are the direct
@@ -53,7 +53,7 @@ export default function DashboardHome() {
 
       <div className="card">
         <h2>Retrieval -- Recall@1/5/10, both directions</h2>
-        <p className="card-note">CLAUDE.md Section 8's primary metric. Split:</p>
+        <p className="card-note">System Specification Section 8's primary metric. Split:</p>
         <div className="controls-row" style={{ marginTop: -10 }}>
           <label className="field">
             <select value={split} onChange={(e) => setSplit(e.target.value)}>

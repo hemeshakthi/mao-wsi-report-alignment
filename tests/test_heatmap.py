@@ -129,7 +129,7 @@ class TestGeneratePhraseHeatmap:
         assert img.size[0] > 0 and img.size[1] > 0
 
     def test_with_fake_wsi_background(self, tmp_path, monkeypatch):
-        # Real .svs files are deleted by design after caching (CLAUDE.md Section 10) -- this
+        # Real .svs files are deleted by design after caching (System Specification Section 10) -- this
         # exercises the optional background-overlay path via a fake WSISlide, the same pattern
         # Phase 1/3's own tests use for openslide-dependent code.
         cache_dir = tmp_path / "cache"

@@ -1,12 +1,12 @@
-# Dataset configuration -- FROZEN, CLAUDE.md Section 6 ("Datasets -- FROZEN (Phase 9)"),
+# Dataset configuration , System Specification Section 6 ("Datasets "),
 # cross-referenced with Section 10 ("Verified External Data & Model Sources").
 
 primary_pilot:
   dataset: TCGA-Reports
-  cancer_types_count_min: 2
-  cancer_types_count_max: 3
-  cancer_type_candidates: [breast, lung, colon]   # "reasonable candidates" per Sec 6, not final-frozen picks
-  pair_count_approx: "a few hundred to ~1000"
+  cancer_types_count: 9
+  cancer_types: [STAD, READ, OV, SKCM, COAD, LUAD, KIRC, ESCA, PRAD]
+  pair_count: 105
+  patches_count: 105420
   wsi_source: GDC Data Portal (portal.gdc.cancer.gov)
 
 validation_scaleup:
@@ -83,9 +83,9 @@ download_precaution: >-
   Raw .svs files are large (hundreds of MB to a few GB each). NEVER bulk-download the full pilot
   set. Process one WSI at a time: download, patch, filter, encode, save ONLY the resulting
   embedding to data/cache/embeddings/, then delete the raw slide. Embeddings are the persistent
-  artifact; raw slides are not. (CLAUDE.md Section 10)
+  artifact; raw slides are not. (System Specification Section 10)
 
 splitting_policy: >-
-  Train/val/test splitting MUST be PATIENT-LEVEL, not slide-level (CLAUDE.md Section 11,
+  Train/val/test splitting MUST be PATIENT-LEVEL, not slide-level (System Specification Section 11,
   requirement 2) -- some patients have multiple specimens; slide-level splitting risks the same
   patient appearing in both training data and the correspondence-recovery evaluation set.

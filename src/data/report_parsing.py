@@ -1,7 +1,7 @@
-"""Report parsing and clinical text cleaning (CLAUDE.md Section 7, Stage A).
+"""Report parsing and clinical text cleaning (System Specification Section 7, Stage A).
 
 Cleaning is deliberately conservative: normalize whitespace/encoding artifacts only, never
-rewrite or paraphrase content, matching CLAUDE.md Section 6's caution that altering clinical text
+rewrite or paraphrase content, matching System Specification Section 6's caution that altering clinical text
 risks altering diagnostic meaning. Section splitting is a structural, header-driven split, not
 semantic extraction -- Section 7 is explicit that v1 uses whole-sentence decomposition, NOT
 LLM-extracted atomic findings.

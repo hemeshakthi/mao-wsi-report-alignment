@@ -1,9 +1,9 @@
-"""D_{epsilon,tau}(mu, nu), assembled end to end (CLAUDE.md Section 3.5, 3.7).
+"""D_{epsilon,tau}(mu, nu), assembled end to end (System Specification Section 3.5, 3.7).
 
 mao_discrepancy_value computes the FULL objective value (transport + entropy + both marginal-KL
 terms) from an already-converged, DETACHED pi* and a (possibly still-differentiable) cost matrix
 C. Only the transport term sum_ij pi*_ij C_ij depends on C; the entropy and KL terms are built
-purely from the detached pi* and the fixed measures mu, nu (CLAUDE.md Section 3.7: "the marginal
+purely from the detached pi* and the fixed measures mu, nu (System Specification Section 3.7: "the marginal
 KL-penalty terms do not depend on theta directly -- only C_ij(theta) does"). So calling
 .backward() on the returned scalar automatically differentiates only through C, weighted by
 pi* -- exactly the envelope-theorem gradient -- while the *value* itself is still the true,
@@ -30,7 +30,7 @@ from src.core.sinkhorn import SinkhornResult, generalized_kl, sinkhorn_log_domai
 def mao_discrepancy_value(
     pi: Tensor, C: Tensor, mu: Tensor, nu: Tensor, epsilon: float, tau1: float, tau2: float
 ) -> Tensor:
-    """The full D_{epsilon,tau}(mu, nu) scalar (CLAUDE.md Section 3.5), given a converged,
+    """The full D_{epsilon,tau}(mu, nu) scalar (System Specification Section 3.5), given a converged,
     detached coupling pi and a cost matrix C (which may still require grad)."""
     transport_term = envelope_gradient_surrogate(pi, C)
     entropy_term = epsilon * torch.sum(pi * (torch.log(pi) - 1))
@@ -61,7 +61,7 @@ def entropic_unbalanced_ot(
 ) -> MAOResult:
     """D_{epsilon,tau}(mu_W, nu_T) for patch embeddings z (N, d) and phrase embeddings s (M, d).
 
-    mu, nu default to the uniform empirical measures of CLAUDE.md Section 3.1
+    mu, nu default to the uniform empirical measures of System Specification Section 3.1
     (mu_i = 1/N, nu_j = 1/M) -- the only case v1 actually uses -- but can be overridden for
     testing or future variants.
     """

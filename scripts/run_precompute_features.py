@@ -59,14 +59,14 @@ def main():
     
     manifest = build_pilot_manifest(
         gdc_sample_sheet_path=gdc_sample_sheet_path,
-        reports_path=reports_dir
+        reports_path=list(reports_dir.glob("*.csv"))[0]
     )
     
     manifest_out = metadata_dir / "pilot_manifest.json"
     manifest.to_json(manifest_out, orient="records")
     
-    vision_encoder = Virchow2Encoder.from_pretrained(arch_cfg["vision_encoder"]["huggingface_id"])
-    text_encoder = BioClinicalBERTEncoder.from_pretrained(arch_cfg["text_encoder"]["huggingface_id"])
+    vision_encoder = Virchow2Encoder.from_pretrained(arch_cfg)
+    text_encoder = BioClinicalBERTEncoder.from_pretrained(arch_cfg)
     
     results = run_pilot_extraction(
         manifest=manifest,

@@ -1,6 +1,6 @@
-"""Abbreviation-aware sentence segmentation (CLAUDE.md Section 7, Stage A).
+"""Abbreviation-aware sentence segmentation (System Specification Section 7, Stage A).
 
-CLAUDE.md Section 7 requires whole-sentence decomposition using an abbreviation-aware splitter,
+System Specification Section 7 requires whole-sentence decomposition using an abbreviation-aware splitter,
 explicitly warning that a naive splitter breaks on clinical abbreviations like "Dr.", "cm.",
 "gr.". This is a small, dependency-free, rule-based splitter (no NLTK/spaCy model download,
 consistent with this phase's "do not download any real data" constraint, which extends to not
@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import FrozenSet, Iterable, List
 
-# Abbreviations commonly seen in pathology/clinical reports (CLAUDE.md Section 7 explicitly
+# Abbreviations commonly seen in pathology/clinical reports (System Specification Section 7 explicitly
 # names "Dr.", "cm.", "gr." as examples that a naive splitter gets wrong). Matched
 # case-insensitively against the token immediately preceding a period.
 DEFAULT_ABBREVIATIONS: FrozenSet[str] = frozenset(

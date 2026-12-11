@@ -26,7 +26,7 @@ function seqColor(t) {
 
 // Canvas-based patch heatmap: WSI patches at their real level-0 (x, y) coordinates, colored by a
 // real per-patch magnitude (MAO transport mass for one phrase, or Baseline A's attention weight).
-// No WSI thumbnail is composited underneath -- CLAUDE.md Section 10 never persists raw slide
+// No WSI thumbnail is composited underneath -- System Specification Section 10 never persists raw slide
 // pixels, only cached embeddings/coordinates, so this coordinate-space rendering is the honest
 // option (an overlay image would have to be fabricated).
 export function Heatmap({ patchCoordinates, values, size = 340, emptyMessage }) {

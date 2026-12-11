@@ -19,7 +19,7 @@ from src.representation.feature_cache import SlideCache, write_slide_cache
 
 
 class TestLoadExpertAnnotationsFailsLoudly:
-    """CLAUDE.md Section 8, verbatim: correspondence-recovery evaluation requires REAL
+    """System Specification Section 8, verbatim: correspondence-recovery evaluation requires REAL
     pathologist time and CANNOT be substituted -- this must fail loudly and explicitly, not
     silently skip, if data/eval/expert_annotations/ is empty. This is the single most important
     behavior in this module."""

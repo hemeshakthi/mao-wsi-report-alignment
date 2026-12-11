@@ -1,6 +1,6 @@
-"""Envelope-theorem gradient (CLAUDE.md Section 3.7, Section 11 item 5).
+"""Envelope-theorem gradient (System Specification Section 3.7, Section 11 item 5).
 
-CLAUDE.md derives, for pi*(theta) at the optimum of a strictly-convex-in-pi (epsilon>0) problem:
+System Specification derives, for pi*(theta) at the optimum of a strictly-convex-in-pi (epsilon>0) problem:
 
     d/d(theta) D(theta) = (partial L / partial theta) evaluated at pi = pi*(theta), pi held FIXED
     grad_theta D_{epsilon,tau}(mu_theta, nu_theta) = sum_ij pi*_ij * grad_theta C_ij(theta)
@@ -9,7 +9,7 @@ i.e. the term from pi*'s own dependence on theta vanishes at the optimum, so bac
 only through C_ij(theta), weighted by the *constant* pi*.
 
 IMPLEMENTATION NOTE: this is implemented with plain autograd, not a custom torch.autograd
-.Function, and that is deliberate, not an oversight -- CLAUDE.md Section 3.7 item (3) literally
+.Function, and that is deliberate, not an oversight -- System Specification Section 3.7 item (3) literally
 asks for "backpropagating only through C_ij(theta) via standard autodiff through the encoders,
 weighted by pi*". If pi_star has no grad_fn (guaranteed by sinkhorn_log_domain running inside
 torch.no_grad(), and checked again here), then for surrogate = sum_ij pi_star_ij * C_ij, ordinary
@@ -26,11 +26,10 @@ from torch import Tensor
 
 def envelope_gradient_surrogate(pi_star: Tensor, C: Tensor) -> Tensor:
     """sum_ij pi_star_ij * C_ij, whose gradient w.r.t. whatever C depends on is exactly
-    CLAUDE.md Section 3.7's grad_theta D = sum_ij pi*_ij grad_theta C_ij(theta).
+    System Specification Section 3.7's grad_theta D = sum_ij pi*_ij grad_theta C_ij(theta).
 
     pi_star must already be detached (requires_grad is False); this function will not silently
-    detach it for you. Silently detaching here would hide exactly the class of bug CLAUDE.md
-    Section 11 item 5 warns about (an implementation error that corrupts every downstream result
+    detach it for you. Silently detaching here would hide exactly the class of bug System Specification Section 11 item 5 warns about (an implementation error that corrupts every downstream result
     without raising) -- if pi_star still carries a graph, that means the Sinkhorn iterations
     themselves would get backpropagated through, contradicting Section 3.7's explicit
     requirement, so this is treated as a caller error, not something to paper over.
@@ -39,7 +38,7 @@ def envelope_gradient_surrogate(pi_star: Tensor, C: Tensor) -> Tensor:
         raise ValueError(
             "pi_star must be detached (requires_grad=False) for the envelope theorem to apply. "
             "Got a pi_star that still carries a gradient graph -- this would backpropagate "
-            "through the Sinkhorn iterations themselves, which CLAUDE.md Section 3.7 explicitly "
+            "through the Sinkhorn iterations themselves, which System Specification Section 3.7 explicitly "
             "prohibits (mathematically unnecessary, and far more memory-expensive)."
         )
     if pi_star.shape != C.shape:

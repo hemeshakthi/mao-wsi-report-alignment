@@ -1,5 +1,5 @@
-"""Standard InfoNCE loss (CLAUDE.md Section 8, Baseline A/B's training objective) on pooled,
-single-vector-per-side embeddings -- the point-level contrastive estimation CLAUDE.md Section 3.2
+"""Standard InfoNCE loss (System Specification Section 8, Baseline A/B's training objective) on pooled,
+single-vector-per-side embeddings -- the point-level contrastive estimation System Specification Section 3.2
 explains MAO exists specifically to avoid needing (by pooling first). Symmetrized image-to-text /
 text-to-image, matching the same cross-entropy-on-cosine-logits construction as
 src/core/mao_loss.py's mao_loss_from_discrepancy, so the two objectives are compared as fairly as

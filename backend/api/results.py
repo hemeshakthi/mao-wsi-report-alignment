@@ -1,4 +1,4 @@
-"""GET /results/* -- CLAUDE.md Section 8's results, read live from results/tables/ and
+"""GET /results/* -- System Specification Section 8's results, read live from results/tables/ and
 results/logs/. Always 200: each artifact carries its own "available" flag and, if missing, an
 explicit message explaining why and what would produce it -- an honest way to report partial
 real data (e.g. MAO's retrieval numbers exist but Baseline B's don't yet) without either

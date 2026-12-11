@@ -24,7 +24,7 @@ def main():
         tau2=training_cfg["mao_loss"].get("tau_2") or 1.0,
         gamma=training_cfg["mao_loss"].get("gamma") or 0.1,
         total_steps=training_cfg.get("schedule", {}).get("total_steps", 10 if args.smoke_test else 1000),
-        batch_size=8,
+        batch_size=2,
     )
     
     mp_policy = MixedPrecisionPolicy(device_type="cpu") if args.smoke_test else None

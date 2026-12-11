@@ -29,7 +29,7 @@ Thumbs.db
 
 # ---------------------------------------------------------------------------
 # Data -- raw slides, downloaded weights, and generated caches must never be
-# committed (CLAUDE.md Section 10 precaution / Section 11 engineering requirements).
+# committed (System Specification Section 10 / Section 11 requirements).
 # Directory structure is preserved via .gitkeep; contents are ignored.
 # ---------------------------------------------------------------------------
 data/raw/wsi/*
@@ -43,13 +43,19 @@ data/cache/embeddings/*
 data/eval/expert_annotations/*
 !data/eval/expert_annotations/.gitkeep
 
-# HuggingFace model cache -- Virchow2 is gated CC-BY-NC-ND, must never be committed (CLAUDE.md Sec 10)
+# HuggingFace model cache -- Virchow2 is gated CC-BY-NC-ND, must never be committed (System Specification Sec 10)
 .cache/
 *.safetensors
 *.bin
 *.pt
 *.pth
 *.ckpt
+
+# GDC client binary
+gdc-client_v1.6.1_Ubuntu_x64/
+
+# Pytest cache
+.pytest_cache/
 
 # Results -- large generated artifacts; keep directory structure only
 results/figures/*

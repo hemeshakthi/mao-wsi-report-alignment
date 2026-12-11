@@ -3,7 +3,7 @@ from src.data.sentence_segmentation import split_sentences
 
 class TestAbbreviationHandling:
     def test_dr_abbreviation_does_not_split(self):
-        # CLAUDE.md Section 7 explicitly names "Dr." as a case a naive splitter gets wrong.
+        # System Specification Section 7 explicitly names "Dr." as a case a naive splitter gets wrong.
         sentences = split_sentences("Dr. Smith diagnosed the patient.")
         assert sentences == ["Dr. Smith diagnosed the patient."]
 
@@ -80,7 +80,7 @@ class TestEdgeCases:
         assert split_sentences(text, extra_abbreviations=["dept"]) == [text]
 
     def test_whole_sentence_decomposition_not_atomic_findings(self):
-        # CLAUDE.md Section 7: whole-sentence decomposition, not sub-sentence/atomic extraction --
+        # System Specification Section 7: whole-sentence decomposition, not sub-sentence/atomic extraction --
         # a single sentence with multiple clauses stays one sentence.
         text = "The tumor is moderately differentiated, invades the muscularis, and margins are clear."
         assert split_sentences(text) == [text]

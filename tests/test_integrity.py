@@ -58,7 +58,7 @@ class TestCheckFileIntegrity:
         assert result.ok is True
 
     def test_wrong_checksum_fails_even_though_file_exists(self, sample_file):
-        # This is the REG 2025 malware/reupload scenario (CLAUDE.md Section 6): a file can exist
+        # This is the REG 2025 malware/reupload scenario (System Specification Section 6): a file can exist
         # and be non-empty yet still not be the file it claims to be.
         path, _ = sample_file
         result = check_file_integrity(path, expected_checksum="0" * 32)

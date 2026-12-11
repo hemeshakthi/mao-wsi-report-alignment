@@ -34,7 +34,7 @@ def build_mao_score_matrix(
     max_iter: int = 1000,
     tol: float = 1e-9,
 ) -> Tensor:
-    """MAO's D_{epsilon,tau} discrepancy matrix (CLAUDE.md Section 3.5) over an evaluation batch.
+    """MAO's D_{epsilon,tau} discrepancy matrix (System Specification Section 3.5) over an evaluation batch.
     Lower is better -- see MAO_LARGER_IS_BETTER."""
     zs = [vision_head(pe) for pe in patch_embeddings_list]
     ss = [text_head(pe) for pe in phrase_embeddings_list]
@@ -75,7 +75,7 @@ def build_mgpath_score_matrix(
     max_iter: int = 1000,
     tol: float = 1e-9,
 ) -> Tensor:
-    """Baseline B's actual point (CLAUDE.md Section 2): downstream OT between the K RAW visual
+    """Baseline B's actual point (System Specification Section 2): downstream OT between the K RAW visual
     prompts (encoder.encode_visual_prompts, not the aggregated training vector) and unpooled
     phrase embeddings. Lower is better -- see MGPATH_OT_LARGER_IS_BETTER."""
     B = len(patch_embeddings_list)

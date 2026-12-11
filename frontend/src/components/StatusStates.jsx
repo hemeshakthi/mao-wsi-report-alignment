@@ -1,5 +1,5 @@
 // Honest state components: every "no data" or "error" case in this app renders one of these
-// instead of a fabricated number or a silently empty chart, per CLAUDE.md's core rule.
+// instead of a fabricated number or a silently empty chart, per System Specification 's core rule.
 
 export function Loading({ label = "Loading real results from the backend..." }) {
   return <div className="loading-panel">{label}</div>;

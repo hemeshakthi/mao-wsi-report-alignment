@@ -1,4 +1,4 @@
-"""Reads Phase 3's pilot manifest + cached embeddings for training (CLAUDE.md Section 11 item 3:
+"""Reads Phase 3's pilot manifest + cached embeddings for training (System Specification Section 11 item 3:
 embeddings are computed once, cached, and reused -- this dataset never invokes the frozen encoders,
 only reads their precomputed output back off disk).
 """

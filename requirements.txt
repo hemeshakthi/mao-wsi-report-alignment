@@ -4,7 +4,7 @@ transformers==4.46.3
 timm==1.0.11
 huggingface-hub==0.25.2
 
-# Optimal transport (reference/validation for the custom log-domain Sinkhorn solver, CLAUDE.md Sec 3.7, 11.5)
+# Optimal transport (reference/validation for the custom log-domain Sinkhorn solver, System Specification Sec 3.7, 11.5)
 POT==0.9.4
 
 # Numerical / data
@@ -26,7 +26,7 @@ tqdm==4.66.5
 matplotlib==3.9.2
 
 # Feature caching (src/representation/feature_cache.py -- one HDF5 file per WSI-report pair,
-# CLAUDE.md Section 11 item 3)
+# System Specification Section 11 item 3)
 h5py==3.11.0
 
 # Backend API

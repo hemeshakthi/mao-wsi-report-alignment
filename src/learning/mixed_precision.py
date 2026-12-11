@@ -1,4 +1,4 @@
-"""Per-module mixed-precision POLICY (CLAUDE.md Section 5, Section 3.9) -- never one blanket
+"""Per-module mixed-precision POLICY (System Specification Section 5, Section 3.9) -- never one blanket
 setting for the whole training loop.
 
 fp16/bf16 is safe for the frozen encoders' forward passes; fp32 is MANDATORY for the Sinkhorn
@@ -10,14 +10,14 @@ so this can't be misconfigured by a caller, only bypassed by someone deliberatel
 module (which is exactly the kind of change that should show up in a diff, not in a config file).
 
 NOTE on where the encoder policy actually applies: in this project's v1 design, the frozen
-encoders run ONCE, at Phase 3 cache time (CLAUDE.md Section 11 item 3: "computed ONCE, cached,
+encoders run ONCE, at Phase 3 cache time (System Specification Section 11 item 3: "computed ONCE, cached,
 and reused -- not recomputed every step"), not inside Phase 4's training loop, which reads
 Phase 3's cached embeddings directly. Section 3.8's complexity analysis frames the encoder cost
 as a one-time, per-slide cost ("tractable ... in the order of minutes per slide"), which is only
 consistent with a one-time-precompute design, not a per-training-step re-encode. encoder_autocast()
 is provided here for wherever the encoder forward pass actually executes (Phase 3, or a future
-augmentation-driven re-encoding step CLAUDE.md's Section 6 augmentation note gestures at but this
-project has not yet built) -- CLAUDE.md Section 5 states the encoder precision policy, but doesn't
+augmentation-driven re-encoding step System Specification 's Section 6 augmentation note gestures at but this
+project has not yet built) -- System Specification Section 5 states the encoder precision policy, but doesn't
 resolve which phase invokes it, so this is flagged rather than silently assumed.
 """
 
@@ -31,7 +31,7 @@ _ALLOWED_ENCODER_DTYPES = (torch.float16, torch.bfloat16, torch.float32)
 
 
 class MixedPrecisionPolicy:
-    SINKHORN_DTYPE = torch.float32  # CLAUDE.md Section 5: mandatory, not configurable
+    SINKHORN_DTYPE = torch.float32  # System Specification Section 5: mandatory, not configurable
 
     def __init__(self, encoder_dtype: torch.dtype = torch.float16, device_type: str = "cuda"):
         if encoder_dtype not in _ALLOWED_ENCODER_DTYPES:
@@ -43,7 +43,7 @@ class MixedPrecisionPolicy:
 
     @contextmanager
     def encoder_autocast(self):
-        """Wrap a frozen encoder's forward pass in this. fp16/bf16 per CLAUDE.md Section 5."""
+        """Wrap a frozen encoder's forward pass in this. fp16/bf16 per System Specification Section 5."""
         enabled = self.encoder_dtype != torch.float32
         with torch.autocast(device_type=self.device_type, dtype=self.encoder_dtype, enabled=enabled):
             yield

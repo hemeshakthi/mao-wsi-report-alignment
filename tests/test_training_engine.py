@@ -8,7 +8,7 @@ Toy problem construction: each of 8 synthetic "patients" gets a fixed random lat
 patient's patch/phrase embeddings are the latent code passed through FIXED random projection
 matrices (standing in for "whatever arbitrary but fixed representation the frozen encoders would
 produce") plus noise. Only a linear map can recover enough of this correlation to lower same-
-patient cost below different-patient cost -- exactly what the (linear, per CLAUDE.md Section 4)
+patient cost below different-patient cost -- exactly what the (linear, per System Specification Section 4)
 projection heads are being asked to learn.
 """
 

@@ -1,4 +1,4 @@
-"""Retrieval evaluation: Recall@1/5/10, both directions (CLAUDE.md Section 8's PRIMARY metric,
+"""Retrieval evaluation: Recall@1/5/10, both directions (System Specification Section 8's PRIMARY metric,
 matching the PathAlign evaluation convention). Operates on a precomputed (N, N) score matrix
 (src/evaluation/scoring.py builds one per system type) with the true match for query i at
 gallery index i -- image-to-text is the matrix as given, text-to-image is its transpose.
@@ -47,7 +47,7 @@ def per_query_hits(scores: Tensor, k: int, larger_is_better: bool = True) -> np.
 def evaluate_retrieval(
     scores: Tensor, k_values: Sequence[int] = DEFAULT_K_VALUES, larger_is_better: bool = True
 ) -> dict:
-    """CLAUDE.md Section 8: Recall@1/5/10, both image-to-text and text-to-image directions."""
+    """System Specification Section 8: Recall@1/5/10, both image-to-text and text-to-image directions."""
     return {
         "image_to_text": recall_at_k(scores, k_values, larger_is_better),
         "text_to_image": recall_at_k(scores.transpose(0, 1), k_values, larger_is_better),

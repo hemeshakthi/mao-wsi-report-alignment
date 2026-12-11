@@ -1,4 +1,4 @@
-"""Metadata linking: match TCGA WSI barcodes to TCGA-Reports IDs (CLAUDE.md Section 10 sources).
+"""Metadata linking: match TCGA WSI barcodes to TCGA-Reports IDs (System Specification Section 10 sources).
 
 TCGA barcodes start with a fixed structure -- project-tss-participant, e.g. "TCGA-3C-AALI" --
 which is the case/patient-level identifier
@@ -9,7 +9,7 @@ standard aliquot-barcode spec and the slide-image-specific barcode convention GD
 for .svs filenames (e.g. trailing "-DX1" diagnostic-slide suffixes). Rather than assert a
 specific structure for those trailing components that this project hasn't independently verified
 against real GDC filenames, they are kept as an opaque tuple. Only the first three components --
-which are unambiguous and are all patient-level splitting (CLAUDE.md Section 11 item 2) actually
+which are unambiguous and are all patient-level splitting (System Specification Section 11 item 2) actually
 needs -- are strictly parsed.
 """
 

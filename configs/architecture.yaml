@@ -1,6 +1,5 @@
-# Architecture configuration -- FROZEN, CLAUDE.md Section 4 ("Architecture -- FROZEN (Phase 7)")
-# Every value here is stated explicitly in CLAUDE.md. Do not change without updating CLAUDE.md
-# first and reporting the conflict -- see the RULE at the top of that file.
+# Architecture configuration , System Specification Section 4 ("Architecture ")
+# Every value here is stated explicitly in System Specification . Do not change without updating System Specification # first and reporting the conflict -- see the RULE at the top of that file.
 
 vision_encoder:
   name: Virchow2
@@ -64,4 +63,4 @@ frozen_encoder_ceiling_acknowledgement: >-
   of a FIXED patch extractor caps achievable alignment quality. v1 freezes encoders anyway to
   isolate the learning objective (MAO vs. InfoNCE) as the sole tested variable and to avoid a
   cold-start problem. This is a deliberate v1 limitation, not an oversight, and must be stated in
-  any resulting paper's limitations section (CLAUDE.md Section 4, Section 9).
+  any resulting paper's limitations section (System Specification Section 4, Section 9).

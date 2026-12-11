@@ -1,6 +1,6 @@
-"""N=M=1 consistency check (CLAUDE.md Section 3.6, Section 7 Stage G1).
+"""N=M=1 consistency check (System Specification Section 3.6, Section 7 Stage G1).
 
-CLAUDE.md is explicit and CORRECTED here: for N=M=1, with Lambda := epsilon + tau1 + tau2,
+System Specification is explicit and CORRECTED here: for N=M=1, with Lambda := epsilon + tau1 + tau2,
 
     D_{epsilon,tau}(delta_z, delta_s) = (tau1 + tau2) - Lambda * exp(-C(z,s) / Lambda)   [EXACT, any tau > 0]
 
@@ -14,17 +14,16 @@ which one broke:
   1. The closed-form formula above is EXACT (not an approximation) for N=M=1 at ANY finite,
      unbalanced tau -- the strongest, most direct check that the general Sinkhorn solver is
      correctly reducing to the known scalar solution in this special case.
-  2. As tau1=tau2 -> infinity, D provably approaches C - epsilon (Taylor expansion, CLAUDE.md
-     Section 3.6) -- checked here empirically by confirming the gap shrinks as tau grows.
+  2. As tau1=tau2 -> infinity, D provably approaches C - epsilon (Taylor expansion, System Specification Section 3.6) -- checked here empirically by confirming the gap shrinks as tau grows.
   3. At a finite, unbalanced, v1-representative tau (comparable in magnitude to epsilon -- v1's
      actual numeric tau values are not frozen yet, see configs/training.yaml, so this uses a
      representative stand-in), D is NOT close to C - epsilon. Testing for equality here would be
-     testing the WRONG claim (CLAUDE.md is explicit about this) and would either fail outright or
+     testing the WRONG claim (System Specification is explicit about this) and would either fail outright or
      pass for the wrong reason; this test instead asserts the two are meaningfully different, to
      guard against silently regressing to the wrong claim in the future.
 
 Stage G1 (Section 7) additionally requires this to be checked at the level of a forced-degenerate
-*batch* (each pair pooled to N=M=1, as CLAUDE.md's Baseline A -- attention-pooled InfoNCE -- would
+*batch* (each pair pooled to N=M=1, as System Specification 's Baseline A -- attention-pooled InfoNCE -- would
 be), confirming the whole batch loss recovers standard InfoNCE only in the large-tau limit.
 """
 
@@ -111,7 +110,7 @@ class TestFiniteUnbalancedTauIsGenuinelyDifferentFromInfoNCE:
     def test_v1_representative_finite_tau_does_not_match_infonce(self):
         # Representative of v1's actual regime: finite, unbalanced tau on the same order of
         # magnitude as epsilon (configs/training.yaml leaves the exact frozen numbers unset per
-        # CLAUDE.md Section 5, so this is a stand-in for "small, unbalanced", not the literal
+        # System Specification Section 5, so this is a stand-in for "small, unbalanced", not the literal
         # frozen values).
         z = torch.randn(1, 6, dtype=torch.float64)
         s = torch.randn(1, 6, dtype=torch.float64)
@@ -124,17 +123,17 @@ class TestFiniteUnbalancedTauIsGenuinelyDifferentFromInfoNCE:
 
         print(f"\n[N=M=1, finite unbalanced tau] D={result.D.item():.6f}, C-epsilon={infonce_value:.6f}, gap={gap:.6f}\n")
 
-        # asserting these ARE close would be testing the wrong claim per CLAUDE.md Section 3.6
+        # asserting these ARE close would be testing the wrong claim per System Specification Section 3.6
         assert gap > 0.02, (
             "D at finite, unbalanced tau should NOT closely match InfoNCE's linear critic "
-            "(C - epsilon) -- CLAUDE.md Section 3.6 is explicit that exact equivalence requires "
+            "(C - epsilon) -- System Specification Section 3.6 is explicit that exact equivalence requires "
             "the additional large-tau limit. A small gap here would mean this test is silently "
             "validating the wrong claim."
         )
 
 
 class TestForcedDegenerateBatchStageG1:
-    """CLAUDE.md Section 7, G1: run a forced-degenerate (N=M=1 per pair) batch and confirm the
+    """System Specification Section 7, G1: run a forced-degenerate (N=M=1 per pair) batch and confirm the
     *loss* matches the InfoNCE reduction in the large-tau limit, not at frozen v1 tau values."""
 
     def test_batch_loss_matches_infonce_cross_entropy_in_large_tau_limit(self):

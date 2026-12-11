@@ -38,7 +38,7 @@ def main():
         with open(dummy_ann, "w") as f:
             f.write('{"patient_id": "P9", "file_uuid": "F9", "annotations": [{"phrase_index": 0, "phrase_text": "Fake", "regions": [{"x_min": 0, "y_min": 0, "x_max": 10, "y_max": 10}]}]}')
         
-        # Test loading it (should pass now, would have failed if empty per CLAUDE.md)
+        # Test loading it (should pass now, would have failed if empty per System Specification )
         annotations = load_expert_annotations(expert_annotations_dir)
         print(f"[SMOKE TEST] Loaded {len(annotations)} annotations.")
         

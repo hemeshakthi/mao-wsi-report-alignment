@@ -1,10 +1,10 @@
-"""AttentionPooledEncoder: shared by Baseline A and Baseline B (CLAUDE.md Section 8) -- both are
+"""AttentionPooledEncoder: shared by Baseline A and Baseline B (System Specification Section 8) -- both are
 "identical Virchow2+BioClinicalBERT+projection heads+training setup," differing only in how many
 visual attention queries are used (1 for A, K>1 for B) and what happens with the result (A trains
 directly on its single pooled vector; B further aggregates its K prompts for training but keeps
-the raw K prompts available for Baseline B's downstream OT scoring, per CLAUDE.md Section 2).
+the raw K prompts available for Baseline B's downstream OT scoring, per System Specification Section 2).
 
-Text is pooled with a single query for both baselines -- CLAUDE.md Section 2 describes MGPath's
+Text is pooled with a single query for both baselines -- System Specification Section 2 describes MGPath's
 multi-prompt treatment as specifically a VISUAL-side mechanism (pooling many patches into a
 handful of prompts); its text side (one description per class) has no analogous "many instances
 to pool" structure to generalize, so only the visual side gets num_queries > 1.
@@ -51,7 +51,7 @@ class AttentionPooledEncoder(nn.Module):
 
     def encode_for_training(self, projected_patches: Tensor, projected_phrases: Tensor) -> Tuple[Tensor, Tensor]:
         """Always returns exactly one pooled vector per side -- the actual InfoNCE training
-        target (CLAUDE.md Section 8: MGPath's own foundational alignment step uses standard
+        target (System Specification Section 8: MGPath's own foundational alignment step uses standard
         InfoNCE, not OT; OT is downstream-only, see baseline_b.py's mgpath_downstream_ot_score)."""
         prompts = self.encode_visual_prompts(projected_patches)  # (num_visual_queries, d)
         if self.visual_aggregator is not None:

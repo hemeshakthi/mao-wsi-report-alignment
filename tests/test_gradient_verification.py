@@ -1,6 +1,6 @@
-"""MANDATORY gradient-verification test (CLAUDE.md Section 11, item 5).
+"""MANDATORY gradient-verification test (System Specification Section 11, item 5).
 
-Compares the analytical envelope-theorem gradient (CLAUDE.md Section 3.7:
+Compares the analytical envelope-theorem gradient (System Specification Section 3.7:
 grad_theta D = sum_ij pi*_ij grad_theta C_ij(theta), computed via ordinary autograd on the
 detach-and-reweight surrogate in src/core/envelope_gradient.py) against a finite-difference
 numerical gradient of the TRUE optimal-value function D(theta) = min_pi[...] on small toy
@@ -17,11 +17,11 @@ self-consistency check of the code with itself.
 
 float64 is used here specifically for finite-difference precision (a float32 step of the size
 central differences need would be swamped by rounding error). This does not conflict with
-CLAUDE.md Section 5's "fp32 mandatory for the Sinkhorn solver" production policy -- fp64 is
+System Specification Section 5's "fp32 mandatory for the Sinkhorn solver" production policy -- fp64 is
 strictly more precise than fp32, so it satisfies that floor with margin; the policy exists to
 forbid fp16/bf16 in the solver, not to cap precision from above.
 
-CLAUDE.md Section 11 item 5 requires this to pass BEFORE any later phase proceeds, and requires
+System Specification Section 11 item 5 requires this to pass BEFORE any later phase proceeds, and requires
 reporting the maximum relative error explicitly (not just asserting silently).
 """
 
@@ -118,7 +118,7 @@ class TestGradientVerification:
         assert max_rel_err < 1e-3, (
             f"envelope-theorem gradient diverges from finite-difference gradient: "
             f"max relative error {max_rel_err:.3e} (z: {max_rel_err_z:.3e}, s: {max_rel_err_s:.3e}), "
-            f"max absolute error {max_abs_err:.3e} -- CLAUDE.md Section 11 item 5: an error here "
+            f"max absolute error {max_abs_err:.3e} -- System Specification Section 11 item 5: an error here "
             f"would silently corrupt every downstream result, so this must not be patched around."
         )
 

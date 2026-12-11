@@ -1,5 +1,5 @@
 """Tissue detection via Otsu thresholding, and mapping the resulting mask to a patch grid
-(CLAUDE.md Section 7, Stage A)."""
+(System Specification Section 7, Stage A)."""
 
 from __future__ import annotations
 

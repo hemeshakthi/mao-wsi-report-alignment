@@ -1,11 +1,11 @@
-"""GDC Data Transfer Tool wrapper (CLAUDE.md Section 10): fetch exactly one WSI at a time.
+"""GDC Data Transfer Tool wrapper (System Specification Section 10): fetch exactly one WSI at a time.
 
 The GDC Data Transfer Tool ("gdc-client") is a separate binary, not a pip package -- it is not
 and cannot be installed as part of this project's Python dependencies. This module shells out to
 it and fails loudly with clear setup instructions if it isn't on PATH, rather than silently
 skipping the download or fabricating a substitute file.
 
-Per CLAUDE.md Section 10's PRECAUTION (raw .svs files are hundreds of MB to a few GB each; never
+Per System Specification Section 10's PRECAUTION (raw .svs files are hundreds of MB to a few GB each; never
 bulk-download the pilot set): this module downloads and deletes ONE slide at a time. Bulk/batch
 download is deliberately not exposed here.
 """
@@ -25,7 +25,7 @@ def download_wsi(file_uuid: str, destination_dir: Path, gdc_client_path: str = "
             "binary (not pip-installable): download it from "
             "https://gdc.cancer.gov/access-data/gdc-data-transfer-tool and ensure it is on PATH "
             "(add an install step to notebooks/kaggle_entrypoint.ipynb's setup cell on Kaggle). "
-            "CLAUDE.md Section 10."
+            "System Specification Section 10."
         )
 
     destination_dir = Path(destination_dir)
@@ -57,7 +57,7 @@ def download_wsi(file_uuid: str, destination_dir: Path, gdc_client_path: str = "
 
 
 def delete_wsi(svs_path: Path) -> None:
-    """Delete a raw slide after its embedding has been cached -- CLAUDE.md Section 10: raw slides
+    """Delete a raw slide after its embedding has been cached -- System Specification Section 10: raw slides
     are not the persistent artifact, embeddings are."""
     svs_path = Path(svs_path)
     if svs_path.exists():

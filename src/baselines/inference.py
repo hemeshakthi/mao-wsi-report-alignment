@@ -2,7 +2,7 @@
 src/learning/inference.py's compute_coupling -- the same "load checkpoint, load cache, project"
 sequence, but exposing the per-patch attention WEIGHT vector rather than solving an OT coupling.
 Phase 9's dashboard needs this to render Baseline A's pooled-attention heatmap side by side with
-MAO's transport-mass heatmap for the identical WSI-report pair (CLAUDE.md Section 8).
+MAO's transport-mass heatmap for the identical WSI-report pair (System Specification Section 8).
 """
 
 from __future__ import annotations

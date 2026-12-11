@@ -1,4 +1,4 @@
-"""Phrase transport-mass heatmap (CLAUDE.md Section 7, Stage C/D's pi*; Section 8's
+"""Phrase transport-mass heatmap (System Specification Section 7, Stage C/D's pi*; Section 8's
 pointing-game evaluation uses the same coupling).
 
 CALIBRATION NOTE: this phase's own prompt describes the input as "a real pi* saved by Phase
@@ -11,7 +11,7 @@ embeddings (Phase 3) -- using entropic_unbalanced_ot exactly as Phase 6 already 
 still "reading real files, never fabricating," just with one deterministic computation step
 (identical to production inference) between the saved artifacts and the figure.
 
-Background image: CLAUDE.md Section 10's own precaution means the raw .svs a slide's cache was
+Background image: System Specification Section 10's own precaution means the raw .svs a slide's cache was
 built from is normally DELETED right after caching ("embeddings are the persistent artifact; raw
 slides are not") -- so a real WSI thumbnail is usually not available by the time this runs. The
 primary heatmap mode therefore rasterizes transport mass directly in slide-pixel coordinate space

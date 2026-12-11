@@ -1,4 +1,4 @@
-"""Checkpointing and structured logging (CLAUDE.md Section 5, Section 7 Stage G2/G3).
+"""Checkpointing and structured logging (System Specification Section 5, Section 7 Stage G2/G3).
 
 Layout under a run directory (results/logs/{run_id}/), deliberately stable and simple since
 Phase 9's dashboard reads these files directly, not anything hand-summarized later:

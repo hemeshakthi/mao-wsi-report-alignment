@@ -1,4 +1,4 @@
-"""Load the frozen YAML configs in configs/ (CLAUDE.md Sections 4-6)."""
+"""Load the frozen YAML configs in configs/ (System Specification Sections 4-6)."""
 
 from pathlib import Path
 from typing import Any, Dict

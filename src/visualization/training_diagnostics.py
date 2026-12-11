@@ -1,4 +1,4 @@
-"""Training-diagnostics plotter (CLAUDE.md Section 7 Stage G2/G3): reads the REAL
+"""Training-diagnostics plotter (System Specification Section 7 Stage G2/G3): reads the REAL
 coupling-entropy/sparsity/marginal-violation logs a real Phase 4 MAO run wrote to its
 metrics.jsonl (src/learning/checkpointing.py's TrainingLogger). Fails loudly, does not fabricate
 a substitute plot, if that file doesn't exist, is empty, or is missing the expected columns
@@ -45,7 +45,7 @@ def plot_training_diagnostics(run_dir: Path, output_path: Path) -> Path:
     if missing:
         raise ValueError(
             f"metrics.jsonl at {run_dir} is missing expected column(s) {sorted(missing)} -- "
-            f"found columns {list(df.columns)}. This plotter is for MAO runs (CLAUDE.md Section "
+            f"found columns {list(df.columns)}. This plotter is for MAO runs (System Specification Section "
             "7 Stage G2/G3); a Baseline A/B run's metrics.jsonl has no coupling diagnostics "
             "since baselines never compute pi* at all."
         )

@@ -1,4 +1,4 @@
-"""Shared training loop for both pooled-InfoNCE baselines (CLAUDE.md Section 8: Baselines A and B
+"""Shared training loop for both pooled-InfoNCE baselines (System Specification Section 8: Baselines A and B
 use an "identical Phase 4 training setup," differing only in the pooling architecture passed in).
 Reuses Phase 4's CachedPairDataset/collate_pairs/TrainingLogger unchanged -- same manifest, same
 cache, same patient-level splits as the MAO run, and the same structured results/logs/ format.

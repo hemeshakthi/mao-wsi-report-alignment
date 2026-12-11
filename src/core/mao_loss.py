@@ -1,4 +1,4 @@
-"""MAO loss assembly: the NCE-style ratio of CLAUDE.md Section 3.5, symmetrized.
+"""MAO loss assembly: the NCE-style ratio of System Specification Section 3.5, symmetrized.
 
     L_MAO(theta) = -(1/B) * sum_k log[
         exp(-D(mu_W^(k), nu_T^(k)) / gamma)
@@ -54,7 +54,7 @@ def mao_batch_discrepancy_matrix(
     tol: float = 1e-9,
 ) -> Tensor:
     """The (B, B) matrix D[k, k'] = D_{epsilon,tau}(mu_W^(k), nu_T^(k')) for every image-text
-    pair in the batch (CLAUDE.md Section 3.8: a batch of B pairs needs on the order of B^2
+    pair in the batch (System Specification Section 3.8: a batch of B pairs needs on the order of B^2
     Sinkhorn solves). Each entry remains differentiable w.r.t. zs[k] and ss[k'] via the envelope
     theorem; built with torch.stack rather than in-place indexing so that per-entry autograd
     graphs survive assembly into the matrix.

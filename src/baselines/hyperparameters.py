@@ -1,11 +1,11 @@
-"""Validated baseline hyperparameter bundle. CLAUDE.md Section 8: baselines use an "identical
+"""Validated baseline hyperparameter bundle. System Specification Section 8: baselines use an "identical
 Phase 4 training setup" (optimizer, LR range, batch size range) -- the checks here mirror
 src/learning/hyperparameters.py's for exactly that reason (kept as a small, separate duplication
 rather than importing Phase 4 internals, so this module doesn't reach into and risk coupling
 against already-tested MAO-specific code for a handful of shared range checks).
 
 temperature (InfoNCE) has no default, same discipline as MAO's gamma (src/learning/
-hyperparameters.py) -- CLAUDE.md doesn't hand this project a frozen value for it either, so it is
+hyperparameters.py) -- System Specification doesn't hand this project a frozen value for it either, so it is
 not guessed here.
 """
 
@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 from src.utils.config import load_config
 
-_FROZEN_WEIGHT_DECAY = 0.01
+FIXED_WEIGHT_DECAY = 0.01
 
 
 @dataclass(frozen=True)
@@ -24,7 +24,7 @@ class BaselineHyperparameters:
     temperature: float
     total_steps: int
     batch_size: int = 8
-    weight_decay: float = _FROZEN_WEIGHT_DECAY
+    weight_decay: float = FIXED_WEIGHT_DECAY
     gradient_accumulation_steps: int = 1
     seed: int = 42
 
@@ -34,13 +34,13 @@ class BaselineHyperparameters:
         lr_max = training_cfg["optimizer"]["learning_rate"]["max"]
         if not (lr_min <= self.learning_rate <= lr_max):
             raise ValueError(
-                f"learning_rate must be in [{lr_min}, {lr_max}] per CLAUDE.md Section 5 "
+                f"learning_rate must be in [{lr_min}, {lr_max}] per System Specification Section 5 "
                 f"(Section 8: baselines use an identical training setup), got {self.learning_rate}"
             )
 
-        if abs(self.weight_decay - _FROZEN_WEIGHT_DECAY) > 1e-12:
+        if abs(self.weight_decay - FIXED_WEIGHT_DECAY) > 1e-12:
             raise ValueError(
-                f"weight_decay is frozen at {_FROZEN_WEIGHT_DECAY} per CLAUDE.md Section 5, "
+                f"weight_decay is frozen at {FIXED_WEIGHT_DECAY} per System Specification Section 5, "
                 f"got {self.weight_decay}"
             )
 
@@ -48,7 +48,7 @@ class BaselineHyperparameters:
         batch_max = training_cfg["batch"]["size_max"]
         if not (batch_min <= self.batch_size <= batch_max):
             raise ValueError(
-                f"batch_size must be in [{batch_min}, {batch_max}] per CLAUDE.md Section 5, "
+                f"batch_size must be in [{batch_min}, {batch_max}] per System Specification Section 5, "
                 f"got {self.batch_size}"
             )
 

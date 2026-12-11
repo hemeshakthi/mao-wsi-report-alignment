@@ -4,7 +4,7 @@ disk or an explicit, honest "not available yet" status -- never a fabricated num
 
 Design: each artifact is loaded independently and reported with an availability flag, rather than
 the whole endpoint hard-failing the moment ONE expected file is missing. This is the more honest
-choice, not a looser one -- CLAUDE.md's "never fabricate a plausible-looking response" is about
+choice, not a looser one -- System Specification 's "never fabricate a plausible-looking response" is about
 not inventing numbers, not about hiding real numbers that ARE available just because a sibling
 artifact isn't. The API layer (backend/api/results.py) decides HTTP status codes from this.
 """
@@ -22,11 +22,11 @@ from src.learning.inference import find_latest_run_dir
 
 BASELINE_C_NOTE = (
     "Baseline C (attention-pooled InfoNCE, vision encoder unfrozen) is not implemented in this "
-    "codebase -- CLAUDE.md Section 8 marks it 'pending my confirmation', which has not been "
+    "codebase -- System Specification Section 8 marks it 'pending my confirmation', which has not been "
     "given as of this phase."
 )
 FAITHFULNESS_ABLATION_NOTE = (
-    "The faithfulness/ablation evaluation is not implemented in this codebase -- CLAUDE.md "
+    "The faithfulness/ablation evaluation is not implemented in this codebase -- System Specification "
     "Section 8 marks it 'pending my confirmation', which has not been given as of this phase."
 )
 
@@ -53,7 +53,7 @@ def load_csv_artifact(path: Path) -> Dict[str, Any]:
 
 
 def get_retrieval_results(tables_dir: Path, split: str = "test") -> Dict[str, Any]:
-    """CLAUDE.md Section 8: Recall@1/5/10 for MAO, Baseline A, Baseline B (and C if approved --
+    """System Specification Section 8: Recall@1/5/10 for MAO, Baseline A, Baseline B (and C if approved --
     it isn't, so it's reported as explicitly unavailable, not omitted without comment), plus the
     real Phase 6 bootstrap confidence interval on the MAO-vs-Baseline-A difference.
     """
@@ -72,7 +72,7 @@ def get_retrieval_results(tables_dir: Path, split: str = "test") -> Dict[str, An
 
 
 def get_correspondence_results(tables_dir: Path) -> Dict[str, Any]:
-    """CLAUDE.md Section 8: pointing-game accuracy, per-phrase hits, and H1/H2 -- the mandatory
+    """System Specification Section 8: pointing-game accuracy, per-phrase hits, and H1/H2 -- the mandatory
     underpowered-sample-size caveat is always included, regardless of whether results exist yet,
     per Section 8's instruction that it "must appear in any generated report output, not be
     silently omitted."
@@ -88,7 +88,7 @@ def get_correspondence_results(tables_dir: Path) -> Dict[str, Any]:
 
 
 def get_ablation_results(tables_dir: Path) -> Dict[str, Any]:
-    """CLAUDE.md Section 8's three ablations. Ablation 1 (MAO vs. Baseline A) is not a separate
+    """System Specification Section 8's three ablations. Ablation 1 (MAO vs. Baseline A) is not a separate
     artifact -- it's exactly the retrieval comparison /results/retrieval already returns."""
     tables_dir = Path(tables_dir)
     return {
@@ -106,7 +106,7 @@ def get_ablation_results(tables_dir: Path) -> Dict[str, Any]:
 
 
 def get_training_diagnostics(logs_dir: Path, run_id: Optional[str] = None) -> Dict[str, Any]:
-    """CLAUDE.md Section 7 Stage G2/G3: real coupling-entropy/sparsity/marginal-violation logs
+    """System Specification Section 7 Stage G2/G3: real coupling-entropy/sparsity/marginal-violation logs
     from a real Phase 4 run. Defaults to the most recent MAO run if run_id isn't given."""
     logs_dir = Path(logs_dir)
 

@@ -83,7 +83,7 @@ class TestTrainingHyperparametersValidation:
             TrainingHyperparameters(**_valid_kwargs(), gradient_accumulation_steps=0)
 
     def test_frozen_no_defaults_for_unfrozen_values(self):
-        # epsilon_start/epsilon_floor/tau1/tau2/gamma have no defaults -- CLAUDE.md Section 5
+        # epsilon_start/epsilon_floor/tau1/tau2/gamma have no defaults -- System Specification Section 5
         # requires these be empirically chosen, never silently guessed.
         import inspect
         sig = inspect.signature(TrainingHyperparameters.__init__)

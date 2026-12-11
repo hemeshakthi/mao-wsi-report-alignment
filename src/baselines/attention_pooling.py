@@ -1,13 +1,12 @@
 """Gated MIL-attention pooling (Ilse et al. 2018, ABMIL-style): the pooling mechanism
-CLAM/CONCH/PLIP/MI-Zero actually use (CLAUDE.md Section 8), not generic dot-product attention and
+CLAM/CONCH/PLIP/MI-Zero actually use (System Specification Section 8), not generic dot-product attention and
 explicitly not mean pooling. No value projection -- pooled vectors are weighted averages of the
 raw input instances themselves (h_i), keeping the pooled output in the same embedding space as
 the individual patch/phrase embeddings being pooled, matching the classic ABMIL formulation.
 
 num_queries=1 is the standard single-vector case (Baseline A). num_queries=K>1 runs K
 independent attention distributions over the same set of instances, producing K pooled vectors
--- generalizing ABMIL to MGPath's "small handful of pre-pooled prompt vectors" (CLAUDE.md
-Section 2), used by Baseline B.
+-- generalizing ABMIL to MGPath's "small handful of pre-pooled prompt vectors" (System Specification Section 2), used by Baseline B.
 """
 
 from __future__ import annotations
@@ -32,7 +31,7 @@ class AttentionPooling(nn.Module):
 
     def attention_weights(self, x: Tensor) -> Tensor:
         """x: (N, input_dim) -> (num_queries, N) softmax attention weights, exposed separately
-        from forward's pooled output for interpretability use (CLAUDE.md Section 8: Phase 9's
+        from forward's pooled output for interpretability use (System Specification Section 8: Phase 9's
         dashboard renders these as Baseline A's pooled-attention heatmap)."""
         if x.ndim != 2:
             raise ValueError(f"expected x of shape (N, input_dim), got {tuple(x.shape)}")

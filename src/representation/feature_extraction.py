@@ -1,4 +1,4 @@
-"""Feature extraction pipeline (CLAUDE.md Section 7 Stage B, Section 10, Section 11 item 3):
+"""Feature extraction pipeline (System Specification Section 7 Stage B, Section 10, Section 11 item 3):
 run both frozen encoders ONCE over the pilot dataset, not per training step.
 
 Two entrypoints:
@@ -6,7 +6,7 @@ Two entrypoints:
     TCGA-Reports listings into one patient-level-split manifest DataFrame.
   - run_pilot_extraction(): iterates that manifest, and for each row runs
     extract_and_cache_slide()'s download -> patch -> filter -> encode -> cache -> delete-raw-slide
-    loop (CLAUDE.md Section 10's precaution: exactly one WSI on disk at a time).
+    loop (System Specification Section 10's precaution: exactly one WSI on disk at a time).
 
 CALIBRATION NOTE (be aware of this before trusting build_pilot_manifest's output at scale): the
 exact column layout of a GDC Sample Sheet export and the exact distribution format of TCGA-Reports
@@ -50,7 +50,7 @@ def _load_reports(reports_path: Path) -> pd.DataFrame:
     reports_path = Path(reports_path)
     if not reports_path.exists():
         raise FileNotFoundError(
-            f"reports path not found: {reports_path}. TCGA-Reports (CLAUDE.md Section 10) must be "
+            f"reports path not found: {reports_path}. TCGA-Reports (System Specification Section 10) must be "
             "downloaded from Mendeley Data (data.mendeley.com/datasets/hyg5xkznpx/1) first. "
             "See PLACEHOLDERS.md."
         )
@@ -85,14 +85,14 @@ def build_pilot_manifest(
     seed: int = 42,
 ) -> pd.DataFrame:
     """Join a GDC Sample Sheet (WSI file UUIDs -> Case IDs) with TCGA-Reports text, patient-level
-    split the result (CLAUDE.md Section 11 item 2), and verify no leakage. Returns a DataFrame
+    split the result (System Specification Section 11 item 2), and verify no leakage. Returns a DataFrame
     with columns: patient_id, file_uuid, wsi_filename, report_text, split.
     """
     gdc_sample_sheet_path = Path(gdc_sample_sheet_path)
     if not gdc_sample_sheet_path.exists():
         raise FileNotFoundError(
             f"GDC sample sheet not found at {gdc_sample_sheet_path}. Export it from the GDC Data "
-            "Portal (build a cart for the pilot cohort -- CLAUDE.md Section 6: 2-3 cancer types, "
+            "Portal (build a cart for the pilot cohort -- System Specification Section 6: 2-3 cancer types, "
             "breast/lung/colon are reasonable candidates -- then download its Sample Sheet, "
             "distinct from the file manifest used for gdc-client). See PLACEHOLDERS.md."
         )
@@ -175,7 +175,7 @@ def _process_downloaded_slide(
     if not kept_patches:
         raise RuntimeError(
             f"all {len(raw_patches)} candidate patches were rejected by patch filtering "
-            f"(blur/pen-mark/fold, CLAUDE.md Section 11 item 1) for file UUID {file_uuid}"
+            f"(blur/pen-mark/fold, System Specification Section 11 item 1) for file UUID {file_uuid}"
         )
 
     transform = vision_encoder.get_transform()
@@ -219,7 +219,7 @@ def extract_and_cache_slide(
     encode_batch_size: int = 32,
     min_tissue_fraction: float = 0.5,
 ) -> Path:
-    """One full WSI's worth of CLAUDE.md Section 10's workflow: download -> patch -> filter ->
+    """One full WSI's worth of System Specification Section 10's workflow: download -> patch -> filter ->
     encode -> cache -> delete raw slide. Exactly one .svs file exists on disk at any time within
     this function (deleted in a `finally` block so a mid-pipeline failure never leaves it behind).
     """

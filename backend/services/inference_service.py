@@ -1,4 +1,4 @@
-"""Live coupling inference (CLAUDE.md Section 3.7's forward pass, run on demand): given a real
+"""Live coupling inference (System Specification Section 3.7's forward pass, run on demand): given a real
 WSI ID and a real cached report phrase, loads a real trained MAO checkpoint and runs REAL
 entropic-OT inference -- genuinely computed per request, never a precomputed or cached result.
 Raises (the API layer converts to HTTP errors) if the checkpoint, run, or cache don't exist, or
@@ -96,7 +96,7 @@ def run_baseline_attention_inference(
     run_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Baseline A's real, live pooled-attention weights for the identical WSI-report pair MAO's
-    coupling was computed for -- Phase 9's dashboard shows these side by side (CLAUDE.md Section
+    coupling was computed for -- Phase 9's dashboard shows these side by side (System Specification Section
     8). Unlike MAO's coupling, attention weights are phrase-agnostic (Baseline A pools patches into
     ONE vector, independent of any specific phrase) -- this asymmetry is itself part of the
     intended visual contrast, not a bug to paper over.

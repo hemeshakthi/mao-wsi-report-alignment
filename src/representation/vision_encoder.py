@@ -1,7 +1,6 @@
-"""Virchow2 wrapper (CLAUDE.md Section 4, Section 10). FROZEN -- no fine-tuning anywhere.
+"""Virchow2 wrapper (System Specification Section 4, Section 10).  -- no fine-tuning anywhere.
 
-Output embedding = concat(CLS token, mean-pooled PATCH tokens) = 2560-dim, per CLAUDE.md
-Section 4's exact specification and Virchow2's own documented usage example. Do NOT use only the
+Output embedding = concat(CLS token, mean-pooled PATCH tokens) = 2560-dim, per System Specification Section 4's exact specification and Virchow2's own documented usage example. Do NOT use only the
 raw 1280-dim hidden state -- that is a different, non-standard convention for this model.
 
 Virchow2's backbone (unlike the original Virchow) is a DINOv2-with-registers ViT: its token
@@ -18,7 +17,7 @@ least one patch token, which would catch a wrong constant here as an explicit er
 corruption.
 
 Model loading (from_pretrained) is separated from the pooling logic (forward) specifically so the
-pooling logic -- the part CLAUDE.md's convention actually constrains -- is fully unit-testable
+pooling logic -- the part System Specification 's convention actually constrains -- is fully unit-testable
 with a small fake backbone, without needing timm, gated HuggingFace access, or a GPU.
 """
 
@@ -74,7 +73,7 @@ class Virchow2Encoder(nn.Module):
     @classmethod
     def from_pretrained(cls, architecture_config: Optional[dict] = None) -> "Virchow2Encoder":
         """Load the real, gated Virchow2 backbone via timm. Requires `pip install timm` and prior
-        HuggingFace authentication with approved access (CLAUDE.md Section 10) -- neither is
+        HuggingFace authentication with approved access (System Specification Section 10) -- neither is
         available in this local dev session, so this path is untested here; it fails loudly with
         a clear message rather than silently substituting anything if either is missing."""
         if architecture_config is None:
@@ -101,7 +100,7 @@ class Virchow2Encoder(nn.Module):
             )
         except Exception as exc:
             raise RuntimeError(
-                f"failed to load {huggingface_id} via timm. This model is GATED (CLAUDE.md "
+                f"failed to load {huggingface_id} via timm. This model is GATED (System Specification "
                 "Section 10): request access at https://huggingface.co/paige-ai/Virchow2 with an "
                 "institutional email, then authenticate (`huggingface_hub.login()` or the "
                 f"HF_TOKEN env var) before retrying. Original error: {exc}"
